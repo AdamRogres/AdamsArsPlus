@@ -5,13 +5,18 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.spell.SpellTier;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDampen;
+import net.minecraft.resources.ResourceLocation;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 public class AugmentDampenTwo extends AbstractAugment {
 
-    public static final AugmentDampenTwo INSTANCE = new AugmentDampenTwo();
+    public static final AugmentDampenTwo INSTANCE = new AugmentDampenTwo(prefix("glyph_dampen_two"), "Dampen II");
 
-    public AugmentDampenTwo() {
-        super("glyph_dampen_two", "Dampen II");
+
+
+    public AugmentDampenTwo(ResourceLocation prefix, String s) {
+        super(prefix, s);
     }
 
     @Override

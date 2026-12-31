@@ -29,15 +29,27 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 import static adamsmods.adamsarsplus.registry.ModPotions.ICEBURST_EFFECT;
 import static com.hollingsworth.arsnouveau.client.particle.ParticleColor.random;
 
 public class EffectIceburst extends AbstractEffect implements IDamageEffect {
 
-    public EffectIceburst() {
-        super("glyph_effecticeburst", "Iceburst");
+    public static EffectIceburst INSTANCE = new EffectIceburst(prefix("glyph_effecticeburst"), "Iceburst");
+
+    public EffectIceburst(ResourceLocation prefix, String s) {
+        super(prefix,s);
     }
-    public static EffectIceburst INSTANCE = new EffectIceburst();
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentAmplify.INSTANCE,"");
+        map.put(AugmentAOE.INSTANCE,"");
+        map.put(AugmentPierce.INSTANCE,"");
+    }
+
+
 
     @Override
     public void onResolveBlock(BlockHitResult rayTraceResult, Level world,@NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
@@ -162,7 +174,7 @@ public class EffectIceburst extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return " ";
+        return "When the spell resolves on an ice block Iceburst will shatter the block and damage nearby entities.";
     }
 
    @NotNull

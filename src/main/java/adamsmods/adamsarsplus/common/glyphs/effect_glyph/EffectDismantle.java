@@ -21,11 +21,27 @@ import javax.annotation.Nonnull;
 import java.util.Map;
 import java.util.Set;
 
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
+
 public class EffectDismantle extends AbstractEffect implements IDamageEffect {
 
-    public static final EffectDismantle INSTANCE = new EffectDismantle();
-    public EffectDismantle() {
-        super("glyph_effectdismantle", "Dismantle");
+    public static final EffectDismantle INSTANCE = new EffectDismantle(prefix("glyph_effectdismantle"), "Dismantle");
+
+
+    public EffectDismantle(ResourceLocation prefix, String s) {
+        super(prefix,s);
+    }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentAmplify.INSTANCE,"Increases Damage");
+        map.put(AugmentAccelerate.INSTANCE,"Reduces I-frames however Damage will diminish the quicker an enemy is hit.");
+    }
+
+    @Override
+    public String getBookDescription() {
+        return "Shreds the target with invisible blades.";
     }
 
     @Override

@@ -1,6 +1,6 @@
 {
   "category": "ars_nouveau:getting_started",
-  "icon": "ars_nouveau:glyph_effectdomain",
+  "icon": "adamsarsplus:glyph_effectdomain",
   "name": "ars_nouveau.page.adamsarsplus_tweaks",
   "pages": [
     {

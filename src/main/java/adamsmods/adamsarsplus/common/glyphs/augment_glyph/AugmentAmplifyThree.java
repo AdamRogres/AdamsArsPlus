@@ -5,14 +5,18 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.spell.SpellTier;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
+import net.minecraft.resources.ResourceLocation;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 
 public class AugmentAmplifyThree extends AbstractAugment {
 
-    public static final AugmentAmplifyThree INSTANCE = new AugmentAmplifyThree();
+    public static final AugmentAmplifyThree INSTANCE = new AugmentAmplifyThree( prefix("glyph_amplify_three"), "Amplify III");
 
-    public AugmentAmplifyThree() {
-        super("glyph_amplify_three", "Amplify III");
+
+    public AugmentAmplifyThree(ResourceLocation glyphAmplifyThree, String amplifyIii) {
+        super(glyphAmplifyThree,amplifyIii);
     }
 
     @Override

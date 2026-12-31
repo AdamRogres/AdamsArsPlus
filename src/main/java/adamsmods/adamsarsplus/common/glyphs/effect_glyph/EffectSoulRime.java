@@ -1,6 +1,7 @@
 package adamsmods.adamsarsplus.common.glyphs.effect_glyph;
 
 import com.hollingsworth.arsnouveau.api.spell.*;
+import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDurationDown;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentExtendTime;
 import net.minecraft.core.Holder;
@@ -13,17 +14,30 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
 import java.util.Set;
 
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 import static adamsmods.adamsarsplus.registry.ModPotions.SOUL_RIME_EFFECT;
 
 
 public class EffectSoulRime extends AbstractEffect implements IPotionEffect {
 
-    public EffectSoulRime() {
-        super("glyph_effectsoulrime", "Soul Rime");
+
+    public static EffectSoulRime INSTANCE = new EffectSoulRime(prefix("glyph_effectsoulrime"), "Soul Rime");
+
+    public EffectSoulRime(ResourceLocation prefix, String s) {
+        super(prefix,s);
     }
-    public static EffectSoulRime INSTANCE = new EffectSoulRime();
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentExtendTime.INSTANCE,"");
+        map.put(AugmentDurationDown.INSTANCE,"");
+    }
+
+
 
     @Override
     public void applyConfigPotion(LivingEntity entity, Holder<MobEffect> potionEffect, SpellStats spellStats) {

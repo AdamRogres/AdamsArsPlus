@@ -5,13 +5,18 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.spell.SpellTier;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDurationDown;
+import net.minecraft.resources.ResourceLocation;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 public class AugmentDurationDownThree extends AbstractAugment {
 
-    public static final AugmentDurationDownThree INSTANCE = new AugmentDurationDownThree();
+    public static final AugmentDurationDownThree INSTANCE = new AugmentDurationDownThree( prefix("glyph_durationdown_three"), "Duration Down III");
 
-    public AugmentDurationDownThree() {
-        super("glyph_durationdown_three", "Duration Down III");
+
+
+    public AugmentDurationDownThree(ResourceLocation prefix, String s) {
+        super(prefix,s);
     }
 
     @Override

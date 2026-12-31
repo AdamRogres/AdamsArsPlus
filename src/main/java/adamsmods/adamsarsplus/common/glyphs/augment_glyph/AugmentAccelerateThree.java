@@ -5,13 +5,16 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.spell.SpellTier;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAccelerate;
+import net.minecraft.resources.ResourceLocation;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 public class AugmentAccelerateThree extends AbstractAugment {
 
-    public static final AugmentAccelerateThree INSTANCE = new AugmentAccelerateThree();
+    public static final AugmentAccelerateThree INSTANCE = new AugmentAccelerateThree( prefix("glyph_accelerate_three"), "Accelerate III");
 
-    public AugmentAccelerateThree() {
-        super("glyph_accelerate_three", "Accelerate III");
+    public AugmentAccelerateThree(ResourceLocation tag, String description) {
+        super(tag, description);
     }
 
     @Override

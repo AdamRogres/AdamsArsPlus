@@ -20,11 +20,28 @@ import javax.annotation.Nullable;
 import java.util.Map;
 import java.util.Set;
 
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
+
 public class EffectDivineSmite extends AbstractEffect implements IDamageEffect {
 
-    public static final EffectDivineSmite INSTANCE = new EffectDivineSmite();
-    public EffectDivineSmite() {
-        super("glyph_effectdivinesmite", "Divine Smite");
+    public static final EffectDivineSmite INSTANCE = new EffectDivineSmite(prefix("glyph_effectdivinesmite"), "Divine Smite");
+
+
+    public EffectDivineSmite(ResourceLocation prefix, String s) {
+        super(prefix,s);
+    }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentAmplify.INSTANCE,"");
+        map.put(AugmentSensitive.INSTANCE,"");
+        map.put(AugmentAOE.INSTANCE,"");
+    }
+
+    @Override
+    public String getBookDescription() {
+        return "Upgraded version of lightning that deals increased damage by consuming levels of 'shocked'";
     }
 
     @Override

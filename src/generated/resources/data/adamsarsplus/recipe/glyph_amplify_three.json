@@ -3,7 +3,7 @@
   "exp": 160,
   "inputs": [
     {
-      "item": "ars_nouveau:glyph_amplify_two"
+      "item": "adamsarsplus:glyph_amplify_two"
     },
     {
       "item": "adamsarsplus:mana_diamond"
@@ -23,6 +23,6 @@
   ],
   "output": {
     "count": 1,
-    "id": "ars_nouveau:glyph_amplify_three"
+    "id": "adamsarsplus:glyph_amplify_three"
   }
 }

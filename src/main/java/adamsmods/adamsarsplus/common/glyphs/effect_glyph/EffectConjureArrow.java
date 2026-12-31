@@ -23,17 +23,35 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 import static net.minecraft.world.entity.projectile.AbstractArrow.Pickup.CREATIVE_ONLY;
 import static net.minecraft.world.entity.projectile.AbstractArrow.Pickup.DISALLOWED;
 
 public class EffectConjureArrow extends AbstractEffect {
 
-    public static final EffectConjureArrow INSTANCE = new EffectConjureArrow();
+    public static final EffectConjureArrow INSTANCE = new EffectConjureArrow(prefix("glyph_effectconjurearrow"), "Conjure Arrow");
 
-    public EffectConjureArrow() {
-        super("glyph_effectconjurearrow", "Conjure Arrow");
+    public EffectConjureArrow(ResourceLocation prefix, String s) {
+        super(prefix,s);
+    }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentAmplify.INSTANCE,"");
+        map.put(AugmentAccelerate.INSTANCE,"");
+        map.put(AugmentRandomize.INSTANCE,"");
+        map.put(AugmentDecelerate.INSTANCE,"");
+        map.put(AugmentAmplify.INSTANCE,"");
+        map.put(AugmentSplit.INSTANCE,"increase how many arrows are created.");
+    }
+
+    @Override
+    public String getBookDescription() {
+        return "Conjures an arrow propelled towards a target.";
     }
 
     public void summonArrow(Level world, HitResult rayTraceResult, @Nullable LivingEntity shooter, SpellContext spellContext, SpellStats stats){

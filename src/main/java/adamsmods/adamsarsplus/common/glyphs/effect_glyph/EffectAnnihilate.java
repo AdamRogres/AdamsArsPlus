@@ -8,7 +8,6 @@ import com.hollingsworth.arsnouveau.api.util.DamageUtil;
 import com.hollingsworth.arsnouveau.api.util.SpellUtil;
 import com.hollingsworth.arsnouveau.common.datagen.BlockTagProvider;
 import com.hollingsworth.arsnouveau.common.spell.augment.*;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectBreak;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -42,15 +41,29 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
+
 public class EffectAnnihilate extends AbstractEffect implements IDamageEffect {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Map<SpellContext, Set<UUID>> DAMAGED_IN_CONTEXT = Collections.synchronizedMap(new WeakHashMap());
 
-    public static final EffectAnnihilate INSTANCE = new EffectAnnihilate();
+    public static final EffectAnnihilate INSTANCE = new EffectAnnihilate(prefix("glyph_effectannihilate"), "Annihilate");
 
-    public EffectAnnihilate() {
-        super("glyph_effectannihilate", "Annihilate");
+    public EffectAnnihilate(ResourceLocation tag, String description) {
+        super(tag, description);
     }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentAmplify.INSTANCE,"Increases damage");
+    }
+
+    @Override
+    public String getBookDescription() {
+        return "Conjures the void itself to destroy blocks without creating items and deal damage capable of bypassing most defenses.";
+    }
+
 
     @Override
     public void onResolveEntity(EntityHitResult rayTraceResult, Level world, @Nonnull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {

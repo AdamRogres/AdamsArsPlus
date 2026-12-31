@@ -5,13 +5,18 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.spell.SpellTier;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAOE;
+import net.minecraft.resources.ResourceLocation;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 public class AugmentAOEThree extends AbstractAugment {
 
-    public static final AugmentAOEThree INSTANCE = new AugmentAOEThree();
+    public static final AugmentAOEThree INSTANCE = new AugmentAOEThree( prefix("glyph_aoe_three"), "AOE III");
 
-    public AugmentAOEThree() {
-        super("glyph_aoe_three", "AOE III");
+
+
+    public AugmentAOEThree(ResourceLocation prefix, String s) {
+        super(prefix, s);
     }
 
     @Override

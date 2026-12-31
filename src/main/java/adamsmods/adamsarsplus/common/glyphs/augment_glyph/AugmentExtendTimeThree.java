@@ -5,13 +5,18 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.spell.SpellTier;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentExtendTime;
+import net.minecraft.resources.ResourceLocation;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 public class AugmentExtendTimeThree extends AbstractAugment {
 
-    public static final AugmentExtendTimeThree INSTANCE = new AugmentExtendTimeThree();
+    public static final AugmentExtendTimeThree INSTANCE = new AugmentExtendTimeThree( prefix("glyph_extendtime_three"), "Extend Time III");
 
-    public AugmentExtendTimeThree() {
-        super("glyph_extendtime_three", "Extend Time III");
+
+
+    public AugmentExtendTimeThree(ResourceLocation prefix, String s) {
+        super(prefix, s);
     }
 
     @Override

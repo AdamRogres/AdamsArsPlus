@@ -5,14 +5,18 @@ import com.hollingsworth.arsnouveau.api.spell.AbstractSpellPart;
 import com.hollingsworth.arsnouveau.api.spell.SpellStats;
 import com.hollingsworth.arsnouveau.api.spell.SpellTier;
 import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAOE;
+import net.minecraft.resources.ResourceLocation;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 public class AugmentAOETwo extends AbstractAugment {
 
-    public static final AugmentAOETwo INSTANCE = new AugmentAOETwo();
+    public static final AugmentAOETwo INSTANCE = new AugmentAOETwo( prefix("glyph_aoe_two"), "AOE II");
 
-    public AugmentAOETwo() {
-        super("glyph_aoe_two", "AOE II");
+    public AugmentAOETwo(ResourceLocation glyphAoeTwo, String aoeIi) {
+        super(glyphAoeTwo,aoeIi);
     }
+
 
     @Override
     public int getDefaultManaCost() {

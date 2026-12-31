@@ -1,6 +1,8 @@
-// 1.21.1	2026-07-03T20:00:14.1420605	ArsPlus Item Tags
+// 1.21.1	2026-12-30T13:53:32.8336989	ArsPlus Item Tags
 e7241a5ac9a859df2cd4d9c45acdfdc46c53efcb data/adamsarsplus/tags/item/boot_a.json
 7fe5cc48631d7a079ec6ff5dae1cf49d9f5aaf34 data/adamsarsplus/tags/item/boot_b.json
+7cb3a6173d11bb55f27175cf73b09395e55b9857 data/adamsarsplus/tags/item/ele_a.json
+64fff24e743ef7b786876f4389cb46030dd2b7d0 data/adamsarsplus/tags/item/ele_b.json
 aeedd1907c248907edef848b6d3a950ca92e7459 data/adamsarsplus/tags/item/hood_a.json
 400c390f2a2072521cd5e4b10f178455a8d20734 data/adamsarsplus/tags/item/hood_b.json
 6691ad0e0102975c2faca836721bb084080f4730 data/adamsarsplus/tags/item/legs_a.json

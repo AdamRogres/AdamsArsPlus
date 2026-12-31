@@ -30,13 +30,35 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 public class EffectConjureBlade extends AbstractEffect {
 
-    public static final EffectConjureBlade INSTANCE = new EffectConjureBlade();
-    public EffectConjureBlade() {
-        super("glyph_effectconjureblade", "Conjure Blade");
+    public static final EffectConjureBlade INSTANCE = new EffectConjureBlade(prefix("glyph_effectconjureblade"), "Conjure Blade");
+
+
+    public EffectConjureBlade(ResourceLocation prefix, String s) {
+        super(prefix,s);
+    }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentSplit.INSTANCE,"Increases how many blades are created");
+        map.put(AugmentRandomize.INSTANCE, "Randomly selects the weapon to copy from the casters inventory");
+        map.put(AugmentAOE.INSTANCE, "Greatly increase how many blades are created but also increases the distance between blades");
+        map.put(AugmentAccelerate.INSTANCE,"");
+        map.put(AugmentSensitive.INSTANCE,"");
+        map.put(AugmentDecelerate.INSTANCE,"");
+        map.put(AugmentAmplify.INSTANCE,"");
+    }
+
+    @Override
+    public String getBookDescription() {
+        return "Conjures a weapon propelled towards a target. If a weapon is held a replica of that weapon will be created for this spell.";
     }
 
     @Override

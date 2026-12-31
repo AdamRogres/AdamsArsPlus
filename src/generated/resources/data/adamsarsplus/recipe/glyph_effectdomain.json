@@ -3,16 +3,16 @@
   "exp": 160,
   "inputs": [
     {
-      "item": "adamsarsplus:true_elemental_soul"
+      "item": "adamsarsplus:elemental_soul"
     },
     {
-      "item": "adamsarsplus:true_elemental_soul"
+      "item": "adamsarsplus:elemental_soul"
     },
     {
-      "item": "adamsarsplus:true_elemental_soul"
+      "item": "adamsarsplus:elemental_soul"
     },
     {
-      "item": "adamsarsplus:true_elemental_soul"
+      "item": "adamsarsplus:elemental_soul"
     },
     {
       "item": "minecraft:nether_star"
@@ -32,6 +32,6 @@
   ],
   "output": {
     "count": 1,
-    "id": "ars_nouveau:glyph_effectdomain"
+    "id": "adamsarsplus:glyph_effectdomain"
   }
 }

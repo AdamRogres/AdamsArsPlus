@@ -3,16 +3,16 @@
   "exp": 55,
   "inputs": [
     {
-      "item": "adamsarsplus:elemental_soul"
+      "tag": "adamsarsplus:ele_a"
     },
     {
-      "item": "adamsarsplus:elemental_soul"
+      "tag": "adamsarsplus:ele_a"
     },
     {
-      "item": "adamsarsplus:elemental_soul"
+      "tag": "adamsarsplus:ele_a"
     },
     {
-      "item": "adamsarsplus:elemental_soul"
+      "tag": "adamsarsplus:ele_a"
     },
     {
       "item": "adamsarsplus:mana_diamond"
@@ -32,6 +32,6 @@
   ],
   "output": {
     "count": 1,
-    "id": "ars_nouveau:glyph_effectsimpledomain"
+    "id": "adamsarsplus:glyph_effectsimpledomain"
   }
 }

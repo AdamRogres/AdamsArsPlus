@@ -6,6 +6,7 @@ import com.hollingsworth.arsnouveau.common.spell.augment.*;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -19,14 +20,31 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 
 public class MethodDetonate extends AbstractCastMethod {
 
-    public MethodDetonate() {
-        super("glyph_methoddetonate", "Detonate");
+
+    public static final MethodDetonate INSTANCE = new MethodDetonate(prefix("glyph_methoddetonate"), "Detonate");
+
+    public MethodDetonate(ResourceLocation glyphMethoddetonate, String detonate) {
+        super(glyphMethoddetonate,detonate);
     }
-    public static final MethodDetonate INSTANCE = new MethodDetonate();
+
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentAmplify.INSTANCE,"");
+        map.put(AugmentExtendTime.INSTANCE,"");
+        map.put(AugmentDurationDown.INSTANCE,"");
+        map.put(AugmentPierce.INSTANCE,"");
+        map.put(AugmentSplit.INSTANCE,"");
+        map.put(AugmentAccelerate.INSTANCE,"");
+        map.put(AugmentDecelerate.INSTANCE,"");
+        map.put(AugmentDampen.INSTANCE,"");
+    }
 
     public int getProjectileLifespan() {
         return 60;
@@ -115,7 +133,14 @@ public class MethodDetonate extends AbstractCastMethod {
     }
 
     public @NotNull Set<AbstractAugment> getCompatibleAugments() {
-        return this.augmentSetOf(new AbstractAugment[]{AugmentPierce.INSTANCE, AugmentSplit.INSTANCE, AugmentAccelerate.INSTANCE, AugmentDecelerate.INSTANCE, AugmentExtendTime.INSTANCE, AugmentDurationDown.INSTANCE, AugmentDampen.INSTANCE});
+        return this.augmentSetOf(
+                AugmentPierce.INSTANCE,
+                AugmentSplit.INSTANCE,
+                AugmentAccelerate.INSTANCE,
+                AugmentDecelerate.INSTANCE,
+                AugmentExtendTime.INSTANCE,
+                AugmentDurationDown.INSTANCE,
+                AugmentDampen.INSTANCE);
     }
 
     @Override

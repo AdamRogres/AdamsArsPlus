@@ -8,6 +8,7 @@ import com.hollingsworth.arsnouveau.common.spell.augment.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -24,26 +25,43 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 
+import static adamsmods.adamsarsplus.AdamsArsPlus.prefix;
 import static adamsmods.adamsarsplus.registry.ModPotions.LIMITLESS_EFFECT;
 
 public class EffectLimitless extends AbstractEffect implements IDamageEffect {
 
-    public EffectLimitless() {
-        super("glyph_effectlimitless", "Limitless");
-    }
-    public static EffectLimitless INSTANCE = new EffectLimitless();
+
+    public static EffectLimitless INSTANCE = new EffectLimitless(prefix("glyph_effectlimitless"), "Limitless");
 
     private static final String LIMITLESS_KEY = "adams_limitless_frozen";
     private static final String LIMITLESS_VX = "adams_limitless_prev_vx";
     private static final String LIMITLESS_VY = "adams_limitless_prev_vy";
     private static final String LIMITLESS_VZ = "adams_limitless_prev_vz";
     private static final ConcurrentHashMap<UUID, Vec3> savedVelocities = new ConcurrentHashMap();
+
+    public EffectLimitless(ResourceLocation prefix, String s) {
+        super(prefix,s);
+    }
+
+    @Override
+    public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
+        super.addAugmentDescriptions(map);
+        map.put(AugmentAmplify.INSTANCE,"Multiply the velocity by: -X/3. For blue.");
+        map.put(AugmentAOE.INSTANCE,"Increases the radius of the effect");
+        map.put(AugmentDampen.INSTANCE,"Multiply the velocity by -1. For red.");
+        map.put(AugmentSensitive.INSTANCE,"Allows the caster to be affected by their own limitless");
+        map.put(AugmentPierce.INSTANCE,"Allows limitless to resolve on blocks, creating a point from where the effects emit from. will also deal damage relating to purple.");
+        map.put(AugmentExtendTime.INSTANCE,"Increases the duration of any effect caused by limitless, effectively required to do anything with it.");
+        map.put(AugmentExtract.INSTANCE,""); //     still have zero clue what this does -Mojo
+    }
+
 
     @Override
     public void onResolveEntity(EntityHitResult rayTraceResult, Level world,@NotNull LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
@@ -441,7 +459,7 @@ public class EffectLimitless extends AbstractEffect implements IDamageEffect {
 
     @Override
     public String getBookDescription() {
-        return "Sets the velocity of entities in an area to 0 (includes spell projectiles and other entities not normally target-able). Applying AOE will increase the radius this effect is applied. Augmenting with Amplify will multiply the velocity by: -X/3. Augmenting with Dampen will multiply the velocity by: -1. Augmenting with Sensitive allows the caster to be affected by limitless.";
+        return "Sets the velocity of entities in an area to 0 (includes spell projectiles and other entities not normally target-able). Add an extend time before anything else";
     }
 
    @NotNull
