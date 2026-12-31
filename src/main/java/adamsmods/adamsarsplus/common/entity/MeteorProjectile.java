@@ -41,14 +41,14 @@ public class MeteorProjectile extends EntityProjectileSpell {
 
     public int iTime = 0;
     public double accelerates = 0;
-    //public SpellResolver spellResolver;
 
     public MeteorProjectile(EntityType<? extends EntityProjectileSpell> type, Level worldIn) {
         super(type, worldIn);
     }
 
     public MeteorProjectile(Level world, SpellResolver resolver) {
-        super(ModEntities.METEOR_SPELL.get(), world, resolver);
+        // Split meteors must accumulate Amplify independently.
+        super(ModEntities.METEOR_SPELL.get(), world, resolver.clone());
 
         this.accelerates =    resolver().spell.getInstanceCount(AugmentAccelerate.INSTANCE)
                 + 2 * resolver().spell.getInstanceCount(AugmentAccelerateTwo.INSTANCE)
@@ -67,12 +67,16 @@ public class MeteorProjectile extends EntityProjectileSpell {
 
     @Override
     public void tick() {
-        super.tick();
-
-        iTime++;
-        if(!level().isClientSide && iTime % Math.max(20 - 2 * accelerates, 2) == 0){
-            resolver().spell.add(AugmentAmplify.INSTANCE);
+        // The parent tick can resolve an impact, so charge before checking collisions.
+        if (!level().isClientSide && ++iTime % Math.max(20 - 2 * accelerates, 2) == 0) {
+            SpellResolver impact = resolver();
+            if (impact != null) {
+                // Spell.add returns a new spell. Keep both references in sync.
+                impact.spell = impact.spell.add(AugmentAmplify.INSTANCE);
+                impact.spellContext.withSpell(impact.spell);
+            }
         }
+        super.tick();
     }
 
     public void traceAnyHit(@Nullable HitResult raytraceresult, Vec3 thisPosition, Vec3 nextPosition) {

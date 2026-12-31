@@ -52,9 +52,16 @@ public class EffectTenShadows extends AbstractEffect{
         map.put(AugmentAmplify.INSTANCE,"Alters which shikigami is summoned, order is: Divine Dogs, Nue, Rabbit Escape, Round Deer, Mahoraga");
     }
 
+    private static boolean isShikigami(LivingEntity caster) {
+        return caster instanceof DivineDogEntity || caster instanceof NueEntity || caster instanceof RabbitEEntity
+                || caster instanceof RDeerEntity || caster instanceof MahoragaEntity;
+    }
+
     public void onResolve(HitResult rayTraceResult, Level world, @Nullable LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
 
         if (world.isClientSide() || shooter == null) return;
+        // Summoning Focus can redirect the spell context to a summon.
+        if (isShikigami(shooter) || isShikigami(spellContext.getUnwrappedCaster())) return;
         TenShadowsState.migrateLegacy(shooter);
         int rank = Math.max(0, Math.min(4, tenShadowsRank(shooter, spellStats)));
         if (shooter.hasEffect(TenShadowsState.effect(rank))) {

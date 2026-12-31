@@ -57,10 +57,61 @@ public final class TenShadowsTargeting {
         return new ConditionalGoal(goal, () -> !playerOwned(mob), () -> !playerOwned(mob));
     }
 
+    private static final int PLAYER_COMBAT_TICKS = 100;
+
+    private static Player combatOpponent(Mob mob) {
+        if (!(owner(mob) instanceof Player player) || !player.isAlive()) return null;
+        int outgoing = player.getLastHurtMobTimestamp();
+        int incoming = player.getLastHurtByMobTimestamp();
+        // Vanilla retains the last outgoing victim even after combat has ended.
+        Player victim = player.tickCount - outgoing <= PLAYER_COMBAT_TICKS
+                ? opponent(mob, player, player.getLastHurtMob()) : null;
+        Player attacker = player.tickCount - incoming <= PLAYER_COMBAT_TICKS
+                ? opponent(mob, player, player.getLastHurtByMob()) : null;
+        return attacker != null && (victim == null || incoming >= outgoing) ? attacker : victim;
+    }
+
+    private static Player opponent(Mob mob, Player owner, LivingEntity candidate) {
+        return candidate instanceof Player other && other.level() == mob.level()
+                && !other.isCreative() && !other.isSpectator() && owner.canHarmPlayer(other)
+                && validTarget(mob, other) ? other : null;
+    }
+
+    public static boolean allowsTarget(Mob mob, LivingEntity target) {
+        return !(target instanceof Player) || !playerOwned(mob) || combatOpponent(mob) == target;
+    }
+
+    public static Goal defendOwnerInPvp(Mob mob) {
+        return new Goal() {
+            { setFlags(EnumSet.of(Flag.TARGET)); }
+            private Player opponent;
+
+            @Override public boolean canUse() {
+                opponent = combatOpponent(mob);
+                return opponent != null;
+            }
+
+            @Override public void start() { mob.setTarget(opponent); }
+
+            @Override public boolean canContinueToUse() {
+                return mob.getTarget() == opponent && combatOpponent(mob) == opponent;
+            }
+
+            @Override public void stop() {
+                if (mob.getTarget() == opponent) mob.setTarget(null);
+                opponent = null;
+            }
+        };
+    }
+
+    private static boolean canCopy(Mob mob, LivingEntity target) {
+        return !(target instanceof Player && playerOwned(mob)) && validTarget(mob, target);
+    }
+
     public static Goal copyOwner(Mob mob, Goal goal) {
         return new ConditionalGoal(goal,
-                () -> owner(mob) != null && validTarget(mob, owner(mob).getLastHurtMob()),
-                () -> owner(mob) != null && validTarget(mob, mob.getTarget()));
+                () -> owner(mob) != null && canCopy(mob, owner(mob).getLastHurtMob()),
+                () -> owner(mob) != null && canCopy(mob, mob.getTarget()));
     }
 
     private static final class ConditionalGoal extends Goal {

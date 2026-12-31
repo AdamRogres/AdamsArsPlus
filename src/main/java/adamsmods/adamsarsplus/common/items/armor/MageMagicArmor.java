@@ -172,15 +172,6 @@ public class MageMagicArmor extends ArmorItem implements GeoItem {
                                 player1.addEffect(new MobEffectInstance(FLAME_DEITY_EFFECT, 100, 0, false, false));
                             }
                         }
-                        case "nick_armor" -> {
-                            if(player1.hasEffect(EARTHEN_HEART_EFFECT)){
-                                if(player1.getEffect(EARTHEN_HEART_EFFECT).getDuration() < 50){
-                                    player1.addEffect(new MobEffectInstance(EARTHEN_HEART_EFFECT, 200, 0, false, false));
-                                }
-                            } else {
-                                player1.addEffect(new MobEffectInstance(EARTHEN_HEART_EFFECT, 200, 0, false, false));
-                            }
-                        }
                         case "cam_armor" -> {
                             if(DO_LEAP_FATIGUE.get()){
                                 if((player1.level().getGameTime() % 160L == 0L)){

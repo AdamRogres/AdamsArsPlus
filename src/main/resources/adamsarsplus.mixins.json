@@ -7,6 +7,7 @@
     "MixinBasicSpellTurretTile",
     "MixinBlockUtil",
     "MixinEffectBlink",
+    "MixinEffectDispel",
     "MixinEffectLeap",
     "MixinEnderpearlItem",
     "MixinEntity",

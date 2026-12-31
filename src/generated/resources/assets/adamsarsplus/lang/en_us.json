@@ -1,4 +1,7 @@
 {
+  "adamsarsplus.eye.busy": "Too many eyes are searching. Try again shortly.",
+  "adamsarsplus.eye.missing": "No structure found nearby.",
+  "adamsarsplus.eye.searching": "Seeking a soul... Keep the eye in hand.",
   "_commenteffect": "text for the effect group.",
   "adamsarsplus.armor_set.adam_armor": "Abyssal Domination",
   "adamsarsplus.armor_set.adam_armor.desc": "Your melee strikes corrupt targets with Disruption, which forcibly prevents beneficial effects.",

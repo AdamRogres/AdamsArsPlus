@@ -25,6 +25,9 @@ public class AdamLangProvider extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
+        add("adamsarsplus.eye.busy", "Too many eyes are searching. Try again shortly.");
+        add("adamsarsplus.eye.missing", "No structure found nearby.");
+        add("adamsarsplus.eye.searching", "Seeking a soul... Keep the eye in hand.");
         for (RitualTablet i : RitualRegistry.getRitualItemMap().values()) {
             if (i.ritual.getRegistryName().getNamespace().equals(AdamsArsPlus.MODID)) {
                 add("adamsarsplus.ritual_desc." + i.ritual.getRegistryName().getPath(), i.ritual.getLangDescription());

@@ -740,6 +740,7 @@ public class MahoragaEntity extends Monster implements IFollowingSummon, ISummon
             }
         }));
         this.targetSelector.addGoal(1, TenShadowsTargeting.copyOwner(this, new CopyOwnerTargetGoal(this)));
+        this.targetSelector.addGoal(0, TenShadowsTargeting.defendOwnerInPvp(this));
         this.targetSelector.addGoal(2, new TargetOwnerThreatGoal(this));
         this.targetSelector.addGoal(3, TenShadowsTargeting.unownedOnly(this, new NearestAttackableTargetGoal(this, Player.class, false)));
         this.targetSelector.addGoal(4, TenShadowsTargeting.unownedOnly(this, new NearestAttackableTargetGoal(this, Villager.class, false)));
@@ -765,6 +766,11 @@ public class MahoragaEntity extends Monster implements IFollowingSummon, ISummon
     }
 
     @Nullable
+    @Override
+    public void setTarget(LivingEntity target) {
+        if (TenShadowsTargeting.allowsTarget(this, target)) super.setTarget(target);
+    }
+
     @Override
     public UUID getOwnerUUID() {
         return this.getEntityData().get(OWNER_UUID).isEmpty() ? this.getUUID() : this.getEntityData().get(OWNER_UUID).get();

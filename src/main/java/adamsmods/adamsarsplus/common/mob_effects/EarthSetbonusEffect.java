@@ -3,6 +3,14 @@ package adamsmods.adamsarsplus.common.mob_effects;
 import adamsmods.adamsarsplus.AdamsArsPlus;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import static adamsmods.adamsarsplus.registry.ModItems.*;
+import static adamsmods.adamsarsplus.registry.ModPotions.EARTHEN_HEART_EFFECT;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,8 +21,33 @@ import org.jetbrains.annotations.NotNull;
 
 import static net.minecraft.world.effect.MobEffects.HEALTH_BOOST;
 
+@EventBusSubscriber(modid = AdamsArsPlus.MODID)
 public class EarthSetbonusEffect extends MobEffect {
-    public static final String SACRIFICED_MANA = "adamsarsplus_earthen_heart_sacrificed_mana";
+    // Check once per player, even after all four pieces have been removed.
+    @SubscribeEvent
+    public static void updateSet(PlayerTickEvent.Pre event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide() || !player.isAlive()) return;
+        var current = player.getEffect(EARTHEN_HEART_EFFECT);
+        if (!wearingEarthSet(player)) {
+            if (current != null) player.removeEffect(EARTHEN_HEART_EFFECT);
+        } else if (current == null || !current.isInfiniteDuration()) {
+            // Upgrade old timed effects once. Refreshing them repeatedly resets max health.
+            player.addEffect(new MobEffectInstance(EARTHEN_HEART_EFFECT, -1, 0, false, false));
+        }
+    }
+
+    private static boolean wearingEarthSet(Player player) {
+        var head = player.getItemBySlot(EquipmentSlot.HEAD);
+        if (!head.is(NICK_HOOD.get()) && !head.is(NICK_HOOD_A.get())) return false;
+        var chest = player.getItemBySlot(EquipmentSlot.CHEST);
+        var legs = player.getItemBySlot(EquipmentSlot.LEGS);
+        var feet = player.getItemBySlot(EquipmentSlot.FEET);
+        return (chest.is(NICK_ROBES.get()) || chest.is(NICK_ROBES_A.get()))
+                && (legs.is(NICK_LEGGINGS.get()) || legs.is(NICK_LEGGINGS_A.get()))
+                && (feet.is(NICK_BOOTS.get()) || feet.is(NICK_BOOTS_A.get()));
+    }
+
     private static final ResourceLocation HEALTH_ID = AdamsArsPlus.prefix("earthen_heart_health");
 
     public EarthSetbonusEffect() {
