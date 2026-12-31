@@ -49,9 +49,7 @@ public class EffectTenShadows extends AbstractEffect{
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentAmplify.INSTANCE,"Change shiginami");
-        map.put(AugmentExtendTime.INSTANCE,"");
-        map.put(AugmentDurationDown.INSTANCE,"");
+        map.put(AugmentAmplify.INSTANCE,"Alters which shikigami is summoned, order is: Divine Dogs, Nue, Rabbit Escape, Round Deer, Mahoraga");
     }
 
     public void onResolve(HitResult rayTraceResult, Level world, @Nullable LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {
@@ -179,9 +177,7 @@ public class EffectTenShadows extends AbstractEffect{
 
     public @NotNull Set<AbstractAugment> getCompatibleAugments() {
         return this.setOf(new AbstractAugment[]{
-                AugmentAmplify.INSTANCE,
-                AugmentExtendTime.INSTANCE,
-                AugmentDurationDown.INSTANCE
+                AugmentAmplify.INSTANCE
         });
     }
 

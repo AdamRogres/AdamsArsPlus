@@ -32,11 +32,11 @@ public class EffectBlueFlame extends AbstractEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentAmplify.INSTANCE,"");
-        map.put(AugmentAOE.INSTANCE,"");
-        map.put(AugmentAccelerate.INSTANCE,"");
-        map.put(AugmentExtendTime.INSTANCE,"");
-        map.put(AugmentSensitive.INSTANCE,"");
+        map.put(AugmentAmplify.INSTANCE,"Increases damage");
+        map.put(AugmentAOE.INSTANCE,"Creates larger flames");
+        map.put(AugmentAccelerate.INSTANCE,"Flames burn targets quicker");
+        map.put(AugmentExtendTime.INSTANCE,"Flames last longer");
+        map.put(AugmentSensitive.INSTANCE,"Flames don't fall");
     }
 
     @Override

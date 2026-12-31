@@ -39,11 +39,10 @@ public class EffectMeteorSwarm extends AbstractEffect implements IPropagator {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-            map.put(AugmentAmplify.INSTANCE,"");
-            map.put(AugmentAOE.INSTANCE,"");
-            map.put(AugmentAccelerate.INSTANCE,"");
-            map.put(AugmentSensitive.INSTANCE,"");
-            map.put(AugmentPierce.INSTANCE,"");
+            map.put(AugmentAOE.INSTANCE,"Increases height of summoned meteor");
+            map.put(AugmentAccelerate.INSTANCE,"Increases speed and accumulation of amplification");
+            map.put(AugmentSensitive.INSTANCE,"Meteor isn't affected by gravity");
+            map.put(AugmentPierce.INSTANCE,"Allows projectile to pierce multiple targets");
     }
 
     public String getBookDescription() {

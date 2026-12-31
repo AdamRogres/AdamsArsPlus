@@ -50,10 +50,10 @@ public class EffectConjureBlade extends AbstractEffect {
         map.put(AugmentSplit.INSTANCE,"Increases how many blades are created");
         map.put(AugmentRandomize.INSTANCE, "Randomly selects the weapon to copy from the casters inventory");
         map.put(AugmentAOE.INSTANCE, "Greatly increase how many blades are created but also increases the distance between blades");
-        map.put(AugmentAccelerate.INSTANCE,"");
-        map.put(AugmentSensitive.INSTANCE,"");
-        map.put(AugmentDecelerate.INSTANCE,"");
-        map.put(AugmentAmplify.INSTANCE,"");
+        map.put(AugmentAccelerate.INSTANCE,"Increases projectile velocity of blades");
+        map.put(AugmentSensitive.INSTANCE,"Generates alternate firing pattern shooting blades in the direction caster is facing");
+        map.put(AugmentDecelerate.INSTANCE,"Decreases projectile velocity of blades");
+        map.put(AugmentAmplify.INSTANCE,"Increases damage");
     }
 
     @Override

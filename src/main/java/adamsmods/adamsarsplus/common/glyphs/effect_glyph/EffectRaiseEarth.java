@@ -47,11 +47,11 @@ public class EffectRaiseEarth extends AbstractEffect implements IDamageEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentAmplify.INSTANCE,"");
-        map.put(AugmentAOE.INSTANCE,"");
-        map.put(AugmentAccelerate.INSTANCE,"");
-        map.put(AugmentSensitive.INSTANCE,"");
-        map.put(AugmentPierce.INSTANCE,"");
+        map.put(AugmentAmplify.INSTANCE,"Increases damage");
+        map.put(AugmentAOE.INSTANCE,"Increases radius of pillar");
+        map.put(AugmentAccelerate.INSTANCE,"Increases knockback");
+        map.put(AugmentSensitive.INSTANCE,"Blocks will fall back down after striking foes");
+        map.put(AugmentPierce.INSTANCE,"Creates a taller pillar");
     }
 
     @Override

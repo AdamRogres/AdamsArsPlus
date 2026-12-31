@@ -32,7 +32,6 @@ public class EffectSwapTarget extends AbstractEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        // N/A? -Mojo
     }
 
     @Override

@@ -48,7 +48,7 @@ public class EffectSummonUndead_boss extends AbstractEffect {
         map.put(AugmentAmplify.INSTANCE,"Upgrade Their sword");
         map.put(AugmentExtendTime.INSTANCE,"Increase duration");
         map.put(AugmentDurationDown.INSTANCE,"Decrease duration");
-        map.put(AugmentSplit.INSTANCE,"Give the summon a bow instead");
+        map.put(AugmentSplit.INSTANCE,"Increased number of summons");
     }
 
     public void onResolve(HitResult rayTraceResult, Level world, @Nullable LivingEntity shooter, SpellStats spellStats, SpellContext spellContext, SpellResolver resolver) {

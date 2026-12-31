@@ -41,12 +41,11 @@ public class EffectConjureArrow extends AbstractEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentAmplify.INSTANCE,"");
-        map.put(AugmentAccelerate.INSTANCE,"");
-        map.put(AugmentRandomize.INSTANCE,"");
-        map.put(AugmentDecelerate.INSTANCE,"");
-        map.put(AugmentAmplify.INSTANCE,"");
-        map.put(AugmentSplit.INSTANCE,"increase how many arrows are created.");
+        map.put(AugmentAmplify.INSTANCE,"Increases damage");
+        map.put(AugmentAccelerate.INSTANCE,"Increases arrow velocity");
+        map.put(AugmentRandomize.INSTANCE,"Randomizes arrow spread");
+        map.put(AugmentDecelerate.INSTANCE,"Decreases arrow velocity");
+        map.put(AugmentSplit.INSTANCE,"Increase how many arrows are created in a spread.");
     }
 
     @Override
@@ -88,7 +87,11 @@ public class EffectConjureArrow extends AbstractEffect {
             proj.pickup = CREATIVE_ONLY;
 
             if (!(shooter instanceof FakePlayer)) {
-                this.shootEntity(proj, shooter.getXRot() - Math.round(counter2 / 2.0) * 5, shooter.getYRot() + Math.round(counter / 2.0) * 5 * opposite - counter2 * 0.5f, 0.0F, velocity, 0.8f);
+                if(stats.isRandomized()){
+                    this.shootEntity(proj, shooter.getXRot() - (Math.round(counter2 / 2.0) + (float)proj.getRandomX(3)) * 5, shooter.getYRot() + (Math.round(counter / 2.0) + (float)proj.getRandomX(3)) * 5 * opposite - counter2 * 0.5f, 0.0F, velocity, 0.8f);
+                } else {
+                    this.shootEntity(proj, shooter.getXRot() - Math.round(counter2 / 2.0) * 5, shooter.getYRot() + Math.round(counter / 2.0) * 5 * opposite - counter2 * 0.5f, 0.0F, velocity, 0.8f);
+                }
             } else {
                 proj.shoot(direction.x, direction.y, direction.z, velocity, 0.8F);
             }

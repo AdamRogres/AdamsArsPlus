@@ -34,9 +34,9 @@ public class EffectDivineSmite extends AbstractEffect implements IDamageEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentAmplify.INSTANCE,"");
-        map.put(AugmentSensitive.INSTANCE,"");
-        map.put(AugmentAOE.INSTANCE,"");
+        map.put(AugmentAmplify.INSTANCE,"Increases damage");
+        map.put(AugmentSensitive.INSTANCE,"No longer harms items");
+        map.put(AugmentAOE.INSTANCE,"Increases damage radius");
     }
 
     @Override

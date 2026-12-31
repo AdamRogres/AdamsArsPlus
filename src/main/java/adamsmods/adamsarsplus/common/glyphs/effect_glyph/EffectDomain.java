@@ -45,14 +45,14 @@ public class EffectDomain extends AbstractEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentAmplify.INSTANCE,"");// Refinement+
+        map.put(AugmentAmplify.INSTANCE,"Increases refinement in domain clashes");// Refinement+
         map.put(AugmentAOE.INSTANCE,"Expand the effective range");            // Barrier size+
         map.put(AugmentAccelerate.INSTANCE,"cast spells faster");  // Cast time+
         map.put(AugmentDecelerate.INSTANCE,"cast spells slower");    // Cast time-
-        map.put(AugmentExtendTime.INSTANCE,"");   // Barrier time+
-        map.put(AugmentDurationDown.INSTANCE,"");  // Barrier time-
-        map.put(AugmentPierce.INSTANCE,"");       // Dome
-        map.put(AugmentExtract.INSTANCE,"");      // Filter self
+        map.put(AugmentExtendTime.INSTANCE,"Increases domain duration");   // Barrier time+
+        map.put(AugmentDurationDown.INSTANCE,"Decreases domain duration");  // Barrier time-
+        map.put(AugmentPierce.INSTANCE,"Alters domain shape to resemble a dome");       // Dome
+        map.put(AugmentExtract.INSTANCE,"Filters caster from domain effects");      // Filter self
         map.put(AugmentOpenDomain.INSTANCE,"Removes barrier & targets blocks");
 
     }

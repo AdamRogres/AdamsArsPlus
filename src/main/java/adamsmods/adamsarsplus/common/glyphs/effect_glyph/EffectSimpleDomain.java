@@ -35,14 +35,12 @@ public class EffectSimpleDomain extends AbstractEffect implements IPotionEffect 
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentAmplify.INSTANCE,"");
-        map.put(AugmentExtendTime.INSTANCE,"");
-        map.put(AugmentDurationDown.INSTANCE,"");
-        map.put(AugmentPierce.INSTANCE,"");
-        map.put(AugmentAOE.INSTANCE,"");
+        map.put(AugmentAmplify.INSTANCE,"Increases potency defending against domains");
+        map.put(AugmentExtendTime.INSTANCE,"Increases duration");
+        map.put(AugmentDurationDown.INSTANCE,"Decreases duration");
+        map.put(AugmentPierce.INSTANCE,"Alters effect to New Shadow Style casting spell on nearby foes");
+        map.put(AugmentAOE.INSTANCE,"Increases radius for New Shadow Style trigger");
     }
-
-
 
     @Override
     public void applyConfigPotion(LivingEntity entity, Holder<MobEffect> potionEffect, SpellStats spellStats) {

@@ -32,11 +32,9 @@ public class EffectEruption extends AbstractEffect implements IPotionEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentExtendTime.INSTANCE,"");
-        map.put(AugmentDurationDown.INSTANCE,"");
+        map.put(AugmentExtendTime.INSTANCE,"Increases duration of effect");
+        map.put(AugmentDurationDown.INSTANCE,"Decreases duration of effect");
     }
-
-
 
     @Override
     public void applyConfigPotion(LivingEntity entity, Holder<MobEffect> potionEffect, SpellStats spellStats) {

@@ -8,6 +8,8 @@ Todo:
 - Projection sorcery Glyph
 - Rika Glyph (Curio?)
 - CSM Glyph
-- 
+- Reduce cost of simple domain
+- Add enchantment to bypass infinity
+- Add windup to world cutting slash
 
 Discovered Bugs:

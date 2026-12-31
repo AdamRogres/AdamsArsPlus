@@ -59,7 +59,7 @@ public class EffectLimitless extends AbstractEffect implements IDamageEffect {
         map.put(AugmentSensitive.INSTANCE,"Allows the caster to be affected by their own limitless");
         map.put(AugmentPierce.INSTANCE,"Allows limitless to resolve on blocks, creating a point from where the effects emit from. will also deal damage relating to purple.");
         map.put(AugmentExtendTime.INSTANCE,"Increases the duration of any effect caused by limitless, effectively required to do anything with it.");
-        map.put(AugmentExtract.INSTANCE,""); //     still have zero clue what this does -Mojo
+        map.put(AugmentExtract.INSTANCE,"Includes the caster in the spatial manipulations caused by limitless");
     }
 
 

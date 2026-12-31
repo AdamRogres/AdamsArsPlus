@@ -44,9 +44,8 @@ public class EffectIceburst extends AbstractEffect implements IDamageEffect {
     @Override
     public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
-        map.put(AugmentAmplify.INSTANCE,"");
-        map.put(AugmentAOE.INSTANCE,"");
-        map.put(AugmentPierce.INSTANCE,"");
+        map.put(AugmentAmplify.INSTANCE,"Increases damage and maximum i-frame skips");
+        map.put(AugmentAOE.INSTANCE,"Increases radius of damage");
     }
 
 
@@ -167,8 +166,7 @@ public class EffectIceburst extends AbstractEffect implements IDamageEffect {
     public Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf(
             AugmentAOE.INSTANCE,
-            AugmentAmplify.INSTANCE,
-            AugmentPierce.INSTANCE
+            AugmentAmplify.INSTANCE
         );
     }
 
