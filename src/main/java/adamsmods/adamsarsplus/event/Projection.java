@@ -37,13 +37,13 @@ import static adamsmods.adamsarsplus.registry.ModPotions.PROJECTION_STUN;
 
 @EventBusSubscriber(modid = AdamsArsPlus.MODID)
 public final class Projection {
-    private static final Map<ServerPlayer, Projection> ACTIVE = new HashMap<>();
+    private static final Map<LivingEntity, Projection> ACTIVE = new HashMap<>();
     private record Frame(Vec3 pos, boolean attack, boolean stopped) {}
     private final Vec3 drift;
     private Vec3 movingStart;
     private boolean startStopped;
     private final Deque<Frame> frames = new ArrayDeque<>();
-    private final ServerPlayer player;
+    private final LivingEntity subject;
     private final ServerLevel level;
     private final int count, duration;
     private final double range, radius;
@@ -53,31 +53,34 @@ public final class Projection {
     private int elapsed;
     private boolean attacking, disrupted;
 
-    private Projection(ServerPlayer player, BlockHitResult block, int count, int duration, double range,
+    private Projection(LivingEntity subject, BlockHitResult block, int count, int duration, double range,
                        double radius, Predicate<LivingEntity> strike) {
-        this.player = player;
-        this.level = player.serverLevel();
+        this.subject = subject;
+        this.level = (ServerLevel) subject.level();
         this.count = count;
         this.duration = duration;
         this.range = range;
         this.radius = radius;
         this.strike = strike;
-        origin = player.position();
+        origin = subject.position();
         cursor = movingStart = origin;
-        drift = block == null ? ProjectionRules.drift(player.getKnownMovement(), range, duration) : Vec3.ZERO;
+        Vec3 movement = subject.getKnownMovement();
+        // Grounded mobs retain a downward gravity component even at rest.
+        if (subject.onGround() && movement.y < 0) movement = movement.multiply(1, 0, 1);
+        drift = block == null ? ProjectionRules.drift(movement, range, duration) : Vec3.ZERO;
         fixed = block == null ? null : destination(block);
     }
 
-    public static void begin(ServerPlayer player, BlockHitResult block, int count, int duration, double range,
+    public static void begin(LivingEntity subject, BlockHitResult block, int count, int duration, double range,
                              double radius, Predicate<LivingEntity> strike) {
-        if (ACTIVE.containsKey(player) || player.isPassenger() || player.isSpectator() || player.hasEffect(PROJECTION_STUN)) return;
-        Projection path = new Projection(player, block, count, duration, range, radius, strike);
-        ACTIVE.put(player, path);
-        path.send(Action.START, player.position());
+        if (ACTIVE.containsKey(subject) || subject.isPassenger() || subject.isSpectator() || subject.hasEffect(PROJECTION_STUN)) return;
+        Projection path = new Projection(subject, block, count, duration, range, radius, strike);
+        ACTIVE.put(subject, path);
+        path.send(Action.START, subject.position());
     }
 
-    public static void attackInput(ServerPlayer player, boolean down) {
-        Projection path = ACTIVE.get(player);
+    public static void attackInput(ServerPlayer subject, boolean down) {
+        Projection path = ACTIVE.get(subject);
         if (path != null && path.elapsed < path.duration) path.attacking = down;
     }
 
@@ -86,8 +89,8 @@ public final class Projection {
     }
 
     private void send(Action action, Vec3 pos, boolean attack) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ProjectionPacket(player.getId(), action,
-                pos, player.getYRot(), player.getXRot(), attack, 0));
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(subject, new ProjectionPacket(subject.getId(), action,
+                pos, subject.getYRot(), subject.getXRot(), attack, 0));
     }
 
     public static boolean ally(LivingEntity caster, LivingEntity other) {
@@ -142,7 +145,7 @@ public final class Projection {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void knockback(LivingKnockBackEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p)) return;
+        LivingEntity p = event.getEntity();
         Projection path = ACTIVE.get(p);
         if (path != null && path.elapsed >= path.duration && event.getStrength() > 0
                 && p.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1) path.disrupted = true;
@@ -153,34 +156,36 @@ public final class Projection {
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
         if (ACTIVE.isEmpty()) return;
         for (Projection path : List.copyOf(ACTIVE.values())) {
-            ServerPlayer p = path.player;
-            if (!p.isAlive() || p.hasDisconnected() || p.level() != path.level || p.isPassenger()
+            LivingEntity p = path.subject;
+            boolean disconnected = p instanceof ServerPlayer serverPlayer && serverPlayer.hasDisconnected();
+            if (!p.isAlive() || disconnected || p.level() != path.level || p.isPassenger()
                     || p.isSpectator() || p.hasEffect(PROJECTION_STUN) || !path.advance()) {
                 ACTIVE.remove(p);
-                if (!p.hasDisconnected()) path.send(Action.CLEAR, p.position());
+                if (!disconnected) path.send(Action.CLEAR, p.position());
             }
         }
     }
 
     // A block hit is on the surface. Leave room for the caster's width or head.
     private Vec3 destination(BlockHitResult hit) {
-        if (hit.getType() == HitResult.Type.MISS) return hit.getLocation().add(0, -player.getEyeHeight(), 0);
+        if (hit.getType() == HitResult.Type.MISS) return hit.getLocation().add(0, -subject.getEyeHeight(), 0);
         Direction face = hit.getDirection();
-        double offset = face == Direction.UP ? 0 : face == Direction.DOWN ? player.getBbHeight() + .01
-                : player.getBbWidth() / 2 + .01;
+        double offset = face == Direction.UP ? 0 : face == Direction.DOWN ? subject.getBbHeight() + .01
+                : subject.getBbWidth() / 2 + .01;
         Vec3 pos = hit.getLocation().relative(face, offset);
-        return face.getAxis().isHorizontal() ? pos.add(0, -Math.min(player.getEyeHeight(), Math.max(0, pos.y - cursor.y)), 0) : pos;
+        return face.getAxis().isHorizontal() ? pos.add(0, -Math.min(subject.getEyeHeight(), Math.max(0, pos.y - cursor.y)), 0) : pos;
     }
 
     private void plot() {
         Vec3 aim = fixed;
         if (aim == null) {
-            HitResult look = player.pick(range, 1, false);
+            HitResult look = subject.pick(range, 1, false);
             aim = look instanceof BlockHitResult block ? destination(block) : look.getLocation();
         }
         Vec3 offset = aim.subtract(cursor);
-        double step = ProjectionRules.step(offset.length(), count - frames.size(), range, count, player.isShiftKeyDown());
+        double step = ProjectionRules.step(offset.length(), count - frames.size(), range, count, subject.isShiftKeyDown());
         cursor = cursor.add(offset.normalize().scale(step));
+        if (subject instanceof Mob mob) attacking = mob.swinging;
         frames.addLast(new Frame(cursor, attacking, false));
         send(Action.ADD, cursor);
     }
@@ -205,19 +210,19 @@ public final class Projection {
         }
         cursor = frames.isEmpty() ? movingStart : frames.getLast().pos;
         // One shared offset and one bit per marker, up to the 64-frame limit.
-        if (moving != 0) PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-                new ProjectionPacket(player.getId(), Action.DRIFT, drift, 0, 0, false, moving));
+        if (moving != 0) PacketDistributor.sendToPlayersTrackingEntityAndSelf(subject,
+                new ProjectionPacket(subject.getId(), Action.DRIFT, drift, 0, 0, false, moving));
     }
 
     private boolean clear(Vec3 from, Vec3 delta) {
-        AABB box = player.getBoundingBox().move(from.subtract(player.position())).deflate(.0001);
+        AABB box = subject.getBoundingBox().move(from.subtract(subject.position())).deflate(.0001);
         AABB swept = box.expandTowards(delta);
         if (delta.length() > range + 1 || swept.minY < level.getMinBuildHeight() || swept.maxY > level.getMaxBuildHeight()
                 || !level.hasChunksAt(BlockPos.containing(swept.minX, swept.minY, swept.minZ),
                 BlockPos.containing(swept.maxX, swept.maxY, swept.maxZ))) return false;
         if (!level.getWorldBorder().isWithinBounds(BlockPos.containing(from.add(delta)))) return false;
-        // Sweep the entire player box along the diagonal, including slabs, fences and thin walls.
-        for (var shape : level.getBlockCollisions(player, swept)) {
+        // Sweep the entire subject box along the diagonal, including slabs, fences and thin walls.
+        for (var shape : level.getBlockCollisions(subject, swept)) {
             for (AABB obstacle : shape.toAabbs()) {
                 if (ProjectionRules.blocked(box, delta, obstacle)) return false;
             }
@@ -228,8 +233,8 @@ public final class Projection {
     private boolean advance() {
         if (elapsed < duration) driftFrames();
         // Check through the first dash tick, before any teleport or recorded attack.
-        if (last == null && ProjectionRules.outsideStart(origin, movingStart, player.position())) {
-            stun(player);
+        if (last == null && ProjectionRules.outsideStart(origin, movingStart, subject.position())) {
+            stun(subject);
             return false;
         }
         if (elapsed < duration) {
@@ -237,19 +242,20 @@ public final class Projection {
             while (frames.size() < due) plot();
             return true;
         }
+        if (subject instanceof Mob mob) mob.getNavigation().stop();
         Frame frame = frames.removeFirst();
-        Vec3 delta = frame.pos.subtract(player.position());
-        if (disrupted || last != null && last.distanceToSqr(player.position()) > .25) {
-            stun(player);
+        Vec3 delta = frame.pos.subtract(subject.position());
+        if (disrupted || last != null && last.distanceToSqr(subject.position()) > .25) {
+            stun(subject);
             return false;
         }
         Vec3 destination = frame.pos;
-        if (!clear(player.position(), delta)) {
+        if (!clear(subject.position(), delta)) {
             // Step over shallow floor seams only if both the lift and raised sweep are clear.
             Vec3 lift = ProjectionRules.floorLift(delta);
-            if (lift == Vec3.ZERO || !clear(player.position(), lift)
-                    || !clear(player.position().add(lift), delta)) {
-                stun(player);
+            if (lift == Vec3.ZERO || !clear(subject.position(), lift)
+                    || !clear(subject.position().add(lift), delta)) {
+                stun(subject);
                 return false;
             }
             destination = destination.add(lift);
@@ -257,20 +263,22 @@ public final class Projection {
         }
         Vec3 momentum = last == null ? delta : destination.subtract(last);
         last = destination;
-        player.teleportTo(last.x, last.y, last.z);
-        player.fallDistance = 0;
-        player.setDeltaMovement(frames.isEmpty() ? momentum : Vec3.ZERO);
+        subject.teleportTo(last.x, last.y, last.z);
+        subject.fallDistance = 0;
+        subject.setDeltaMovement(frames.isEmpty() ? momentum : Vec3.ZERO);
         // The position packet clears local velocity. Send the launch immediately after it.
         if (frames.isEmpty()) {
-            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(player));
+            if (subject instanceof ServerPlayer serverPlayer) {
+                serverPlayer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(subject));
+            } else subject.hurtMarked = true;
         }
         send(Action.STEP, last, frame.attack);
         if (frame.attack) {
             level.sendParticles(ParticleTypes.SWEEP_ATTACK, last.x, last.y + .9, last.z, 1, 0, 0, 0, 0);
-            Vec3 center = player.getBoundingBox().getCenter();
+            Vec3 center = subject.getBoundingBox().getCenter();
             boolean landed = false;
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(radius))) {
-                if (!target.isAlive() || target.isSpectator() || ally(player, target)
+                if (!target.isAlive() || target.isSpectator() || ally(subject, target)
                         || target.getBoundingBox().distanceToSqr(center) > radius * radius) continue;
                 // Always try every target, even after the first hit.
                 landed |= strike.test(target);

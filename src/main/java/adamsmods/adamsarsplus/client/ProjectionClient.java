@@ -14,6 +14,8 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -101,6 +103,16 @@ public final class ProjectionClient {
             return entry.getValue().isEmpty();
         });
         TRAILS.values().removeIf(t -> t.expires < world.getGameTime());
+        // Mob models vary. Show the same moving path with blue sparks for non-player targets.
+        TRAILS.forEach((id, path) -> {
+            if (world.getEntity(id) instanceof Mob mob && !mob.isInvisibleTo(mc.player)) {
+                for (ProjectionPacket frame : path.frames) {
+                    Vec3 pos = frame.pos();
+                    world.addParticle(frame.attack() ? ParticleTypes.CRIT : ParticleTypes.SOUL_FIRE_FLAME,
+                            pos.x, pos.y + mob.getBbHeight() * .5, pos.z, 0, 0, 0);
+                }
+            }
+        });
         Trail trail = TRAILS.get(mc.player.getId());
         boolean down = trail != null && trail.plotting && mc.screen == null && mc.options.keyAttack.isDown();
         if (down != pressed) {

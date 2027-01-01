@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -47,21 +48,24 @@ public final class EffectProjectionSorcery extends AbstractEffect implements IDa
     @Override public void onResolve(HitResult hit, Level world, LivingEntity caster, SpellStats stats,
                                     SpellContext context, SpellResolver resolver) {
         if (!(world instanceof ServerLevel level) || caster == null) return;
-        if (hit instanceof EntityHitResult entity && entity.getEntity() != caster) {
-            if (entity.getEntity() instanceof LivingEntity target && !Projection.ally(caster, target))
-                Projection.stun(target);
-            return;
-        }
-        if (!(caster instanceof ServerPlayer player) || player instanceof FakePlayer || player.level() != level) return;
+        LivingEntity subject;
         BlockHitResult fixed = hit instanceof BlockHitResult block ? block : null;
-        if (fixed == null && !(hit instanceof EntityHitResult)) return;
+        if (hit instanceof EntityHitResult entity && entity.getEntity() != caster) {
+            if (!(entity.getEntity() instanceof LivingEntity enemy) || Projection.ally(caster, enemy)
+                    || !(enemy instanceof ServerPlayer || enemy instanceof Mob)) return;
+            subject = enemy;
+        } else {
+            if (!(caster instanceof ServerPlayer) || fixed == null && !(hit instanceof EntityHitResult)) return;
+            subject = caster;
+        }
+        if (subject instanceof FakePlayer || !subject.isAlive() || subject.level() != level) return;
         int count = ProjectionRules.markers(frames.get(), perSplit.get(), stats.getBuffCount(AugmentSplit.INSTANCE));
         int duration = ProjectionRules.duration(ticks.get(), stats.getAccMultiplier());
         float damage = (float) Math.max(0, DAMAGE.get() + AMP_VALUE.get() * stats.getAmpMultiplier());
         SpellContext attackContext = context.clone();
-        Projection.begin(player, fixed, count, duration, range.get(), radius.get(),
-                target -> attemptDamage(level, player, stats, attackContext, resolver, target,
-                        DamageUtil.source(level, STRIKE, player), damage));
+        Projection.begin(subject, fixed, count, duration, range.get(), radius.get(),
+                target -> attemptDamage(level, subject, stats, attackContext, resolver, target,
+                        DamageUtil.source(level, STRIKE, subject), damage));
     }
 
     @Override public int getDefaultManaCost() { return 150; }
@@ -73,7 +77,7 @@ public final class EffectProjectionSorcery extends AbstractEffect implements IDa
         return augmentSetOf(AugmentAmplify.INSTANCE, AugmentAccelerate.INSTANCE, AugmentDecelerate.INSTANCE, AugmentSplit.INSTANCE);
     }
     @Override public String getBookDescription() {
-        return "Plot a dash to a block or steer with Self. Hold attack to record strikes and crouch to stack frames in place. Exit with momentum. Obstacles and knockback stun you for one second. Cast on an enemy to stun it.";
+        return "Plot a dash to a block or steer with Self. Hold attack to record strikes and crouch to stack frames in place. Exit with momentum. Obstacles and knockback stun you for one second. Cast on an enemy to make it plot and perform its own Self dash.";
     }
     @Override public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
