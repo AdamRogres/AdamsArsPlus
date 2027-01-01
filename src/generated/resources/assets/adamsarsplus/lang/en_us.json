@@ -17,6 +17,7 @@
   "ars_nouveau.augment_desc.glyph_effectcursedspiritmanipulation_glyph_pierce": "With Extract, move one row down per Pierce, up to row three.",
   "ars_nouveau.glyph_name.glyph_effectcursedspiritmanipulation": "Cursed Spirit Manipulation",
   "ars_nouveau.glyph_desc.glyph_effectcursedspiritmanipulation": "Capture a weakened creature in an empty Containment Jar. Cast on a block with a filled jar in hand to deploy an ally and recover the empty jar. Cast on yourself to recall spirits, using one empty jar each. Spirits keep their health and die permanently.",
+  "enchantment.adamsarsplus.heavenly_extinguishment": "Heavenly Extinguishment",
   "effect.adamsarsplus.projection_stun": "Projection Stun",
   "adamsarsplus.glyph_name.glyph_effectprojectionsorcery": "Projection Sorcery",
   "adamsarsplus.glyph_desc.glyph_effectprojectionsorcery": "Plot a dash to a block or steer with Self. Hold attack to record strikes and crouch to stack frames in place. Exit with momentum. Obstacles and knockback stun you for one second. Cast on an enemy to make it plot and perform its own Self dash.",

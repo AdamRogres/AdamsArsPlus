@@ -1,5 +1,6 @@
 package adamsmods.adamsarsplus.common.entity.custom;
 
+import adamsmods.adamsarsplus.event.HeavenlyExtinguishment;
 import adamsmods.adamsarsplus.common.entity.DetonateProjectile;
 import adamsmods.adamsarsplus.common.glyphs.augment_glyph.AugmentAccelerateThree;
 import adamsmods.adamsarsplus.common.glyphs.augment_glyph.AugmentAccelerateTwo;
@@ -576,13 +577,13 @@ public class MahoragaEntity extends Monster implements IFollowingSummon, ISummon
             }
         }
 
-        // Damage Adaption
-        pAmount = damageAdaptResults(this, pSource, pAmount);
-        if(pAmount <= 0){
-            return false;
-        }
-        if(damageAdaptCheck(this,pSource)){
-            this.adaptCooldown = Math.max(0, this.adaptCooldown - 80);
+        // Ignore adaptations for this weapon hit without changing stored immunity stages.
+        if (!HeavenlyExtinguishment.applies(this, pSource)) {
+            pAmount = damageAdaptResults(this, pSource, pAmount);
+            if (pAmount <= 0) return false;
+            if (damageAdaptCheck(this, pSource)) {
+                this.adaptCooldown = Math.max(0, this.adaptCooldown - 80);
+            }
         }
 
         // Tenshadows Ritual
