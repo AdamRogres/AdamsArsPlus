@@ -20,6 +20,11 @@ public class AdamNetworking {
 
     public static void register(final RegisterPayloadHandlersEvent event) {
         final PayloadRegistrar registrar = event.registrar(AdamsArsPlus.MODID).versioned("1.0");
+        registrar.playToServer(RestrictionMove.TYPE, RestrictionMove.CODEC,
+                (packet, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player)
+                        adamsmods.adamsarsplus.event.Restriction.move(player, packet.action());
+                }));
         registrar.playToClient(ProjectionPacket.TYPE, ProjectionPacket.CODEC,
                 (packet, ctx) -> ctx.enqueueWork(() -> ProjectionPacket.receive.accept(packet)));
         registrar.playToServer(ProjectionPacket.Attack.TYPE, ProjectionPacket.Attack.CODEC,

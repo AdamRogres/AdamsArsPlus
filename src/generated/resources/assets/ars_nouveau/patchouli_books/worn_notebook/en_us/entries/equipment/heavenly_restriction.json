@@ -1,0 +1,15 @@
+{
+  "category": "ars_nouveau:equipment",
+  "icon": "adamsarsplus:heavenly_restriction",
+  "name": "item.adamsarsplus.heavenly_restriction",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "ars_nouveau.page.heavenly_restriction"
+    },
+    {
+      "type": "ars_nouveau:apparatus_recipe",
+      "recipe": "adamsarsplus:heavenly_restriction"
+    }
+  ]
+}

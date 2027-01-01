@@ -9,6 +9,7 @@ import java.util.List;
 public class ConfigHandler {
 
     public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec.IntValue RESTRICTION_STEP, RESTRICTION_JUMP, RESTRICTION_DASH, RESTRICTION_COOLDOWN;
     public static final ModConfigSpec.BooleanValue LIMITLESS_SAFEGUARD;
     public static final ModConfigSpec.IntValue KING_SLOTS, EMPEROR_SLOTS, GOD_SLOTS;
 
@@ -23,6 +24,12 @@ public class ConfigHandler {
         LIMITLESS_SAFEGUARD = builder.comment("Limit Limitless velocity to 8 blocks per tick and arrow damage to 100.",
                 "Set false to allow railguns. Extreme projectile speeds can cause server lag.")
                 .define("enableRailgunSafeguard", true);
+        builder.pop();
+        builder.push("heavenlyRestriction");
+        RESTRICTION_STEP = builder.defineInRange("manaPerCombatBonus", 250, 1, 1000000);
+        RESTRICTION_JUMP = builder.defineInRange("doubleJumpMana", 500, 0, 1000000);
+        RESTRICTION_DASH = builder.defineInRange("dashMana", 800, 0, 1000000);
+        RESTRICTION_COOLDOWN = builder.defineInRange("dashCooldownTicks", 20, 1, 1200);
         builder.pop();
         SERVER_SPEC = builder.build();
     }

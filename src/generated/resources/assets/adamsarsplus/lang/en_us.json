@@ -434,5 +434,10 @@
   "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_extend_time": "Lengthen both the win and Mana Exhaustion by 50% of their base duration.",
   "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_randomize": "Lower the odds to recover 25% of the spell cost on failure, up to 100%.",
   "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_amplify": "Lower the odds for a longer win.",
-  "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_dampen": "Improve the odds for a shorter win."
+  "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_dampen": "Improve the odds for a shorter win.",
+  "item.adamsarsplus.heavenly_restriction": "Heavenly Restriction",
+  "adamsarsplus.restriction.cost": "Sacrifice all mana to evade direct domain targeting.",
+  "adamsarsplus.restriction.stats": "+1 attack damage, armor and warding per %s mana.",
+  "adamsarsplus.restriction.moves": "Double jump at %s mana. Double-tap to dash at %s.",
+  "ars_nouveau.page.heavenly_restriction": "Wear in a spell focus slot to trade all mana for speed, jumping power, attack damage, armor and warding. Earthen Heart counts toward the sacrifice. Domains cannot target you directly. With enough mana sacrificed, press jump again in midair or double-tap a direction to dash."
 }

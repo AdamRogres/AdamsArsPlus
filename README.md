@@ -4,7 +4,6 @@ Here is the Adam's Ars Plus project repo.
 
 Todo:
 - Rika Glyph (Curio?)
-- Heavenly Restriction Spell Focus
 - Add missing Shikigami from the Ten Shadows (and not 5 shadows lol)
 
 Discovered Bugs:

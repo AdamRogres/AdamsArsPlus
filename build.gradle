@@ -292,6 +292,14 @@ tasks.register('verifyGambleRules', JavaExec) {
 tasks.named('test') { exclude '**/GambleRulesTest.class' }
 tasks.named('check') { dependsOn 'verifyGambleRules' }
 
+tasks.register('verifyRestrictionRules', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.output + sourceSets.main.output + sourceSets.main.compileClasspath
+    mainClass = 'adamsmods.adamsarsplus.util.RestrictionRulesTest'
+}
+tasks.named('test') { exclude '**/RestrictionRulesTest.class' }
+tasks.named('check') { dependsOn 'verifyRestrictionRules' }
+
 tasks.register('verifyProjectionRules', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.output + sourceSets.main.output + sourceSets.main.compileClasspath

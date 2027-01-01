@@ -96,6 +96,11 @@ public class AdamLangProvider extends LanguageProvider {
         add("item.adamsarsplus.emperor_spell_book", "Emperor Spellbook");
         add("item.adamsarsplus.god_spell_book", "God Spellbook");
         add("item.adamsarsplus.mage_tome", "Mage Tome");
+        add("item.adamsarsplus.heavenly_restriction", "Heavenly Restriction");
+        add("adamsarsplus.restriction.cost", "Sacrifice all mana to evade direct domain targeting.");
+        add("adamsarsplus.restriction.stats", "+1 attack damage, armor and warding per %s mana.");
+        add("adamsarsplus.restriction.moves", "Double jump at %s mana. Double-tap to dash at %s.");
+        add("ars_nouveau.page.heavenly_restriction", "Wear in a spell focus slot to trade all mana for speed, jumping power, attack damage, armor and warding. Earthen Heart counts toward the sacrifice. Domains cannot target you directly. With enough mana sacrificed, press jump again in midair or double-tap a direction to dash.");
         add("item.adamsarsplus.generals_wheel", "General's Wheel");
         add("item.adamsarsplus.eye_of_flame", "Eye Of Flame");
         add("item.adamsarsplus.eye_of_frost", "Eye Of Frost");

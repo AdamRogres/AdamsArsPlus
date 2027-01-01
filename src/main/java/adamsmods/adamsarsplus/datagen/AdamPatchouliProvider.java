@@ -102,6 +102,7 @@ public class AdamPatchouliProvider extends SimpleDataProvider {
         addPerkPage(InvinciblePerk.INSTANCE);
 
         addBasicItem(ENCHANTERS_STOPWATCH.get(), EQUIPMENT, new ApparatusPage(ENCHANTERS_STOPWATCH.get()));
+        addBasicItem(HEAVENLY_RESTRICTION.get(), EQUIPMENT, new ApparatusPage(HEAVENLY_RESTRICTION.get()));
         addBasicItem(GENERALS_WHEEL.get(), EQUIPMENT, new ApparatusPage(GENERALS_WHEEL.get()));
         addBasicItem(MAGE_TOME.get(), EQUIPMENT, new EntityPage(MAGE_KNIGHT.get()));
 

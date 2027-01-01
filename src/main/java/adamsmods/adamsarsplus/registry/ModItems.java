@@ -35,6 +35,7 @@ public class ModItems {
     public static final DeferredHolder<Item, ModItem> TRUE_ELEMENTAL_SOUL;
 
     public static final DeferredHolder<Item, EnchantersStopwatch> ENCHANTERS_STOPWATCH;
+    public static final DeferredHolder<Item, HeavenlyRestriction> HEAVENLY_RESTRICTION;
     public static final DeferredHolder<Item, GeneralsWheel> GENERALS_WHEEL;
     public static final DeferredHolder<Item, ExpandedSpellBook> KING_SPELL_BOOK;
     public static final DeferredHolder<Item, ExpandedSpellBook> EMPEROR_SPELL_BOOK;
@@ -125,6 +126,7 @@ public class ModItems {
 
         // Other Items
         ENCHANTERS_STOPWATCH = ITEMS.register("enchanters_stopwatch", () -> new EnchantersStopwatch(new Item.Properties().stacksTo(1)));
+        HEAVENLY_RESTRICTION = ITEMS.register("heavenly_restriction", () -> new HeavenlyRestriction(new Item.Properties().stacksTo(1)));
         GENERALS_WHEEL       = ITEMS.register("generals_wheel", () -> new GeneralsWheel(new Item.Properties().stacksTo(1)));
         KING_SPELL_BOOK = ITEMS.register("king_spell_book", () -> new ExpandedSpellBook(ConfigHandler.KING_SLOTS));
         EMPEROR_SPELL_BOOK = ITEMS.register("emperor_spell_book", () -> new ExpandedSpellBook(ConfigHandler.EMPEROR_SLOTS));

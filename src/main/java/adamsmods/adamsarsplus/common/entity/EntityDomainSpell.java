@@ -185,6 +185,7 @@ public class EntityDomainSpell extends EntityProjectileSpell {
         for (LivingEntity target : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius + 0.5))) {
             if (!target.isAlive() || !containsPosition(target.position())
                     || target.getType().is(AdamsEntityTags.DOMAIN_BLACKLIST)
+                    || adamsmods.adamsarsplus.event.Restriction.wearing(target)
                     || (getFilter() && target.equals(resolver().spellContext.getUnwrappedCaster()))) continue;
             var simpleDomain = target.getEffect(SIMPLE_DOMAIN_EFFECT);
             if (simpleDomain != null) {

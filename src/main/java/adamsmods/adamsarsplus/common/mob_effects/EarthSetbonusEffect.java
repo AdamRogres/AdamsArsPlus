@@ -81,7 +81,8 @@ public class EarthSetbonusEffect extends MobEffect {
                 && legacy.getAmplifier() == maxMana) player.removeEffect(HEALTH_BOOST);
 
         // Convert only the mana sacrificed by the maximum-mana calculation (24 mana per health point).
-        double bonus = Math.max(0, maxMana) / 24.0;
+        int earthMana = adamsmods.adamsarsplus.event.Restriction.beforeRestriction(player, maxMana);
+        double bonus = Math.max(0, earthMana) / 24.0;
         var existing = health.getModifier(HEALTH_ID);
         if (existing == null || existing.amount() != bonus) {
             health.removeModifier(HEALTH_ID);
