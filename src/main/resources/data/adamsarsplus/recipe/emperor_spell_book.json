@@ -1,0 +1,16 @@
+{
+  "type": "ars_nouveau:book_upgrade",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "adamsarsplus:king_spell_book"
+    },
+    {
+      "item": "adamsarsplus:true_elemental_soul"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "adamsarsplus:emperor_spell_book"
+  }
+}

@@ -50,6 +50,9 @@ public class AdamsItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
 
     @Override
     protected void addTags(HolderLookup.@NotNull Provider provider) {
+        this.tag(ItemTags.BOOKSHELF_BOOKS).add(KING_SPELL_BOOK.get(), EMPEROR_SPELL_BOOK.get(), GOD_SPELL_BOOK.get());
+        this.tag(ItemTags.LECTERN_BOOKS).add(KING_SPELL_BOOK.get(), EMPEROR_SPELL_BOOK.get(), GOD_SPELL_BOOK.get());
+
         this.tag(Tags.Items.ARMORS).add(
                 CADE_BOOTS.get(), CADE_BOOTS_A.get(), CADE_LEGGINGS.get(), CADE_LEGGINGS_A.get(), CADE_ROBES.get(), CADE_ROBES_A.get(), CADE_HOOD.get(), CADE_HOOD_A.get(),
                 RYAN_BOOTS.get(), RYAN_BOOTS_A.get(), RYAN_LEGGINGS.get(), RYAN_LEGGINGS_A.get(), RYAN_ROBES.get(), RYAN_ROBES_A.get(), RYAN_HOOD.get(), RYAN_HOOD_A.get(),

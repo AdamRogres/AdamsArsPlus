@@ -1,0 +1,16 @@
+{
+  "type": "ars_nouveau:book_upgrade",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "ars_nouveau:archmage_spell_book"
+    },
+    {
+      "item": "adamsarsplus:elemental_soul"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "adamsarsplus:king_spell_book"
+  }
+}

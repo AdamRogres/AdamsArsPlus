@@ -8,6 +8,19 @@ import java.util.List;
 
 public class ConfigHandler {
 
+    public static final ModConfigSpec BOOK_SPEC;
+    public static final ModConfigSpec.IntValue KING_SLOTS, EMPEROR_SLOTS, GOD_SLOTS;
+
+    static {
+        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+        builder.comment("Total glyph slots per spell, including the cast method. All books remain Tier 3.").push("spellbooks");
+        KING_SLOTS = builder.defineInRange("kingGlyphSlots", 15, 10, 64);
+        EMPEROR_SLOTS = builder.defineInRange("emperorGlyphSlots", 20, 10, 64);
+        GOD_SLOTS = builder.defineInRange("godGlyphSlots", 25, 10, 64);
+        builder.pop();
+        BOOK_SPEC = builder.build();
+    }
+
     public static class Common {
 
         public static ModConfigSpec.IntValue      MAX_DISCOUNTS;
@@ -120,9 +133,12 @@ public class ConfigHandler {
     public static final ModConfigSpec COMMON_SPEC;
 
     public static class Client {
+        public final ModConfigSpec.BooleanValue godBookGlitch;
 
         public Client(ModConfigSpec.Builder builder) {
             builder.push("Visual Configs");
+            godBookGlitch = builder.comment("Animate brief crimson distortions on the God Spellbook.")
+                    .define("godBookGlitch", true);
 
             builder.pop();
         }

@@ -74,6 +74,10 @@ public class AdamLangProvider extends LanguageProvider {
         add("item.adamsarsplus.true_elemental_soul", "Awakened Elemental Soul");
         add("item.adamsarsplus.void_soul", "Void Soul");
         add("item.adamsarsplus.enchanters_stopwatch", "Enchanter's Stopwatch");
+        add("adamsarsplus.book.glyph_slots", "Glyph slots: %s");
+        add("item.adamsarsplus.king_spell_book", "King Spellbook");
+        add("item.adamsarsplus.emperor_spell_book", "Emperor Spellbook");
+        add("item.adamsarsplus.god_spell_book", "God Spellbook");
         add("item.adamsarsplus.mage_tome", "Mage Tome");
         add("item.adamsarsplus.generals_wheel", "General's Wheel");
         add("item.adamsarsplus.eye_of_flame", "Eye Of Flame");

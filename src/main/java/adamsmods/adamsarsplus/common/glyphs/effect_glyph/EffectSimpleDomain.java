@@ -103,7 +103,7 @@ public class EffectSimpleDomain extends AbstractEffect implements IPotionEffect 
     }
 
     public int getDefaultManaCost() {
-        return 600;
+        return 200;
     }
 
     public String getBookDescription() {

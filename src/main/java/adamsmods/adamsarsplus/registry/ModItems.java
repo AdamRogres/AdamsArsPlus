@@ -1,5 +1,6 @@
 package adamsmods.adamsarsplus.registry;
 
+import adamsmods.adamsarsplus.ConfigHandler;
 import adamsmods.adamsarsplus.common.items.*;
 import adamsmods.adamsarsplus.common.items.armor.MageMagicArmor;
 import adamsmods.adamsarsplus.common.items.eyes.*;
@@ -35,6 +36,9 @@ public class ModItems {
 
     public static final DeferredHolder<Item, EnchantersStopwatch> ENCHANTERS_STOPWATCH;
     public static final DeferredHolder<Item, GeneralsWheel> GENERALS_WHEEL;
+    public static final DeferredHolder<Item, ExpandedSpellBook> KING_SPELL_BOOK;
+    public static final DeferredHolder<Item, ExpandedSpellBook> EMPEROR_SPELL_BOOK;
+    public static final DeferredHolder<Item, ExpandedSpellBook> GOD_SPELL_BOOK;
     public static final DeferredHolder<Item, MageTome> MAGE_TOME;
     public static final DeferredHolder<Item, EyeOfFlame> EYE_OF_FLAME;
     public static final DeferredHolder<Item, EyeOfFrost> EYE_OF_FROST;
@@ -122,6 +126,9 @@ public class ModItems {
         // Other Items
         ENCHANTERS_STOPWATCH = ITEMS.register("enchanters_stopwatch", () -> new EnchantersStopwatch(new Item.Properties().stacksTo(1)));
         GENERALS_WHEEL       = ITEMS.register("generals_wheel", () -> new GeneralsWheel(new Item.Properties().stacksTo(1)));
+        KING_SPELL_BOOK = ITEMS.register("king_spell_book", () -> new ExpandedSpellBook(ConfigHandler.KING_SLOTS));
+        EMPEROR_SPELL_BOOK = ITEMS.register("emperor_spell_book", () -> new ExpandedSpellBook(ConfigHandler.EMPEROR_SLOTS));
+        GOD_SPELL_BOOK = ITEMS.register("god_spell_book", GodSpellBook::new);
         MAGE_TOME            = ITEMS.register("mage_tome", () -> new MageTome(MageTome.tomeTier, new Item.Properties().stacksTo(1).durability(10)));
 
         EYE_OF_FLAME        = ITEMS.register("eye_of_flame", () -> new EyeOfFlame(new Item.Properties().stacksTo(64)));
