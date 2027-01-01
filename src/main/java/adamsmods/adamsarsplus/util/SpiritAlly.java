@@ -33,7 +33,7 @@ public final class SpiritAlly {
         mob.goalSelector.addGoal(1, new Follow(mob, owner));
     }
 
-    private static boolean friendly(UUID id, Entity victim) {
+    public static boolean friendly(UUID id, Entity victim) {
         if (id.equals(victim.getUUID()) || victim instanceof Mob other && id.equals(OWNERS.get(other))) return true;
         if (victim instanceof OwnableEntity pet && id.equals(pet.getOwnerUUID())) return true;
         if (victim instanceof com.hollingsworth.arsnouveau.api.entity.ISummon summon && id.equals(summon.getOwnerUUID())) return true;

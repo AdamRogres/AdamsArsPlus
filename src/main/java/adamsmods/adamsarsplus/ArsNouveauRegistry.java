@@ -72,6 +72,7 @@ public class ArsNouveauRegistry {
         register(EffectSummonUndead_boss.INSTANCE);
         register(EffectMeteorSwarm.INSTANCE);
         register(EffectAnnihilate.INSTANCE);
+        register(EffectProjectionSorcery.INSTANCE);
         register(EffectCursedSpiritManipulation.INSTANCE);
         register(EffectTenShadows.INSTANCE);
         register(EffectFracture.INSTANCE);

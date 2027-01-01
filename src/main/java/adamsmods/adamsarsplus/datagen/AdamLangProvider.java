@@ -36,6 +36,9 @@ public class AdamLangProvider extends LanguageProvider {
         add("adamsarsplus.spirit.returned", "Spirits recalled: %s");
         add("ars_nouveau.glyph_name.glyph_effectcursedspiritmanipulation", "Cursed Spirit Manipulation");
         add("ars_nouveau.glyph_desc.glyph_effectcursedspiritmanipulation", "Capture a weakened creature in an empty Containment Jar. Cast on a block with a filled jar in hand to deploy an ally and recover the empty jar. Cast on yourself to recall spirits, using one empty jar each. Spirits keep their health and die permanently.");
+        add("effect.adamsarsplus.projection_stun", "Projection Stun");
+        add("ars_nouveau.glyph_name.glyph_effectprojectionsorcery", "Projection Sorcery");
+        add("ars_nouveau.glyph_desc.glyph_effectprojectionsorcery", "Plot a dash to a block or steer with Self. Hold attack to record strikes and crouch to stack frames in place. Exit with momentum. Obstacles and knockback stun you for one second. Cast on an enemy to stun it.");
         add("adamsarsplus.eye.busy", "Too many eyes are searching. Try again shortly.");
         add("adamsarsplus.eye.missing", "No structure found nearby.");
         add("adamsarsplus.eye.searching", "Seeking a soul... Keep the eye in hand.");

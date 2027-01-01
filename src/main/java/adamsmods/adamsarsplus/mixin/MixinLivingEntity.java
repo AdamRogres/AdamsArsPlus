@@ -16,6 +16,12 @@ import static adamsmods.adamsarsplus.registry.ModPotions.FRACTURE_EFFECT;
 
 @Mixin(LivingEntity.class)
 public class MixinLivingEntity {
+    @Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
+    private void adamsarsplus$projectionStun(CallbackInfoReturnable<Boolean> result) {
+        if (((LivingEntity)(Object)this).hasEffect(adamsmods.adamsarsplus.registry.ModPotions.PROJECTION_STUN))
+            result.setReturnValue(true);
+    }
+
     @Inject(at = @At(value = "TAIL"), method = "travel")
     public void travel0(Vec3 pTravelVector, CallbackInfo ci) {
         LivingEntity living = (LivingEntity) (Object) this;

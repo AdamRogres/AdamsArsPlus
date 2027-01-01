@@ -18,6 +18,8 @@ public class ModPotions {
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, MODID);
     public static final DeferredRegister<Potion> POTIONS = DeferredRegister.create(BuiltInRegistries.POTION, MODID);
 
+    public static final DeferredHolder<MobEffect, MobEffect> PROJECTION_STUN =
+            EFFECTS.register("projection_stun", ProjectionStun::new);
     public static final DeferredHolder<MobEffect, MobEffect> LIMITLESS_EFFECT;
     public static final DeferredHolder<MobEffect, MobEffect> DOMAIN_BURNOUT_EFFECT;
     public static final DeferredHolder<MobEffect, MobEffect> MANA_EXHAUST_EFFECT;

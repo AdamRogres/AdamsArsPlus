@@ -4,7 +4,6 @@ Here is the Adam's Ars Plus project repo.
 
 Todo:
 - Hakari Glyph
-- Projection sorcery Glyph
 - Rika Glyph (Curio?)
 - Add enchantment to bypass infinity
 - Heavenly Restriction Spell Focus
