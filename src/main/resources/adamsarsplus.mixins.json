@@ -12,6 +12,7 @@
     "MixinEnderpearlItem",
     "MixinEntity",
     "MixinLivingEntity",
+    "MixinRitualMobCapture",
     "MixinWarpScroll"
   ],
   "minVersion": "0.8",

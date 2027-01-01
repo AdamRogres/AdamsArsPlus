@@ -6,7 +6,6 @@ Todo:
 - Hakari Glyph
 - Projection sorcery Glyph
 - Rika Glyph (Curio?)
-- CSM Glyph
 - Add enchantment to bypass infinity
 
 Discovered Bugs:

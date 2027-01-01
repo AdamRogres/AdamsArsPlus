@@ -25,6 +25,17 @@ public class AdamLangProvider extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
+        add("adamsarsplus.spirit.mana", "Created %s of %s copies. Each copy requires %s mana.");
+        add("adamsarsplus.spirit.slot", "Extract needs a column from 1 to 9 and a row from 1 to 3.");
+        add("adamsarsplus.spirit.invalid", "This creature cannot be contained or deployed.");
+        add("adamsarsplus.spirit.health", "Reduce health to %s%% or less to capture this creature.");
+        add("adamsarsplus.spirit.empty", "An empty Containment Jar is required.");
+        add("adamsarsplus.spirit.filled", "Select a Containment Jar holding a creature.");
+        add("adamsarsplus.spirit.space", "The spirit could not be deployed here.");
+        add("adamsarsplus.spirit.missing", "Recalled %s. Missing %s empty Containment Jar(s). Remaining spirits are still deployed.");
+        add("adamsarsplus.spirit.returned", "Spirits recalled: %s");
+        add("ars_nouveau.glyph_name.glyph_effectcursedspiritmanipulation", "Cursed Spirit Manipulation");
+        add("ars_nouveau.glyph_desc.glyph_effectcursedspiritmanipulation", "Capture a weakened creature in an empty Containment Jar. Cast on a block with a filled jar in hand to deploy an ally and recover the empty jar. Cast on yourself to recall spirits, using one empty jar each. Spirits keep their health and die permanently.");
         add("adamsarsplus.eye.busy", "Too many eyes are searching. Try again shortly.");
         add("adamsarsplus.eye.missing", "No structure found nearby.");
         add("adamsarsplus.eye.searching", "Seeking a soul... Keep the eye in hand.");

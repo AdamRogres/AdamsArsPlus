@@ -133,6 +133,7 @@ public class SpellString {
             case "annihilate" -> {
                 retPart = EffectAnnihilate.INSTANCE;
             }
+            case "cursed_spirit_manipulation" -> retPart = EffectCursedSpiritManipulation.INSTANCE;
             case "meteor_swarm" -> {
                 retPart = EffectMeteorSwarm.INSTANCE;
             }
