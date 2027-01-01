@@ -424,5 +424,14 @@
   "item.adamsarsplus.thread_sixeyes": "Six Eyes",
   "item.adamsarsplus.true_elemental_soul": "Awakened Elemental Soul",
   "item.adamsarsplus.void_soul": "Void Soul",
-  "itemGroup.adamsarsplus": "Ars Plus"
+  "itemGroup.adamsarsplus": "Ars Plus",
+  "ars_nouveau.glyph_name.glyph_effectidledeathgamble": "Idle Death Gamble",
+  "ars_nouveau.glyph_desc.glyph_effectidledeathgamble": "Place before another effect. Costlier final effects and their augments lower your odds. Win to repeat only the final effect for free every second for ten seconds. A winning final Heal costs no hunger. Lose to cancel the remaining spell, drain your mana and suffer ten seconds of Mana Exhaustion.",
+  "adamsarsplus.glyph_name.glyph_effectidledeathgamble": "Idle Death Gamble",
+  "adamsarsplus.glyph_desc.glyph_effectidledeathgamble": "Place before another effect. Costlier final effects and their augments lower your odds. Win to repeat only the final effect for free every second for ten seconds. A winning final Heal costs no hunger. Lose to cancel the remaining spell, drain your mana and suffer ten seconds of Mana Exhaustion.",
+  "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_accelerate": "Repeat more frequently for a shorter time.",
+  "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_extend_time": "Lengthen both the win and Mana Exhaustion by 50% of their base duration.",
+  "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_randomize": "Lower the odds to recover 25% of the spell cost on failure, up to 100%.",
+  "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_amplify": "Lower the odds for a longer win.",
+  "ars_nouveau.augment_desc.glyph_effectidledeathgamble_glyph_dampen": "Improve the odds for a shorter win."
 }

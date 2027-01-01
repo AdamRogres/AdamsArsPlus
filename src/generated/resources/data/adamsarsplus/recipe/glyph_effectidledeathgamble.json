@@ -1,0 +1,25 @@
+{
+  "type": "ars_nouveau:glyph",
+  "exp": 160,
+  "inputs": [
+    {
+      "item": "adamsarsplus:advanced_clockwork"
+    },
+    {
+      "item": "adamsarsplus:flame_soul"
+    },
+    {
+      "item": "minecraft:bell"
+    },
+    {
+      "item": "minecraft:emerald_block"
+    },
+    {
+      "item": "minecraft:emerald_block"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "adamsarsplus:glyph_effectidledeathgamble"
+  }
+}

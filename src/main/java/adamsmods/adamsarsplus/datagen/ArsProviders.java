@@ -127,6 +127,8 @@ public class ArsProviders {
             recipes.add(get(EffectIceburst.INSTANCE).withItem(FROST_SOUL.get(),3).withItem(ItemsRegistry.WATER_ESSENCE,2).withItem(BLUE_ICE));
             recipes.add(get(EffectRaiseEarth.INSTANCE).withItem(EARTH_SOUL.get(),3).withItem(ItemsRegistry.EARTH_ESSENCE,2).withItem(ANVIL));
             recipes.add(get(EffectDivineSmite.INSTANCE).withItem(LIGHTNING_SOUL.get(),3).withItem(AIR_ESSENCE,2).withItem(LIGHTNING_ROD));
+            recipes.add(get(EffectIdleDeathGamble.INSTANCE).withItem(ADVANCED_CLOCKWORK.get()).withItem(FLAME_SOUL.get())
+                    .withItem(BELL).withItem(EMERALD_BLOCK, 2));
             recipes.add(get(EffectProjectionSorcery.INSTANCE).withItem(FROST_SOUL.get()).withItem(LIGHTNING_SOUL.get())
                     .withItem(ItemsRegistry.WATER_ESSENCE).withItem(ItemsRegistry.AIR_ESSENCE).withItem(CLOCK));
             recipes.add(get(EffectCursedSpiritManipulation.INSTANCE).withItem(BlockRegistry.MOB_JAR.get().asItem()).withItem(ItemsRegistry.CONJURATION_ESSENCE, 2).withItem(ENDER_PEARL).withItem(HERO_SOUL.get()).withItem(ADVANCED_CLOCKWORK.get()));

@@ -1,0 +1,16 @@
+{
+  "category": "ars_nouveau:glyphs_3",
+  "icon": "adamsarsplus:glyph_effectidledeathgamble",
+  "name": "ars_nouveau.glyph_name.glyph_effectidledeathgamble",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "ars_nouveau.glyph_desc.glyph_effectidledeathgamble"
+    },
+    {
+      "type": "ars_nouveau:glyph_recipe",
+      "recipe": "adamsarsplus:glyph_effectidledeathgamble"
+    }
+  ],
+  "sortnum": 2
+}

@@ -36,6 +36,8 @@ public class AdamLangProvider extends LanguageProvider {
         add("adamsarsplus.spirit.returned", "Spirits recalled: %s");
         add("ars_nouveau.glyph_name.glyph_effectcursedspiritmanipulation", "Cursed Spirit Manipulation");
         add("ars_nouveau.glyph_desc.glyph_effectcursedspiritmanipulation", "Capture a weakened creature in an empty Containment Jar. Cast on a block with a filled jar in hand to deploy an ally and recover the empty jar. Cast on yourself to recall spirits, using one empty jar each. Spirits keep their health and die permanently.");
+        add("ars_nouveau.glyph_name.glyph_effectidledeathgamble", "Idle Death Gamble");
+        add("ars_nouveau.glyph_desc.glyph_effectidledeathgamble", "Place before another effect. Costlier final effects and their augments lower your odds. Win to repeat only the final effect for free every second for ten seconds. A winning final Heal costs no hunger. Lose to cancel the remaining spell, drain your mana and suffer ten seconds of Mana Exhaustion.");
         add("effect.adamsarsplus.projection_stun", "Projection Stun");
         add("ars_nouveau.glyph_name.glyph_effectprojectionsorcery", "Projection Sorcery");
         add("ars_nouveau.glyph_desc.glyph_effectprojectionsorcery", "Plot a dash to a block or steer with Self. Hold attack to record strikes and crouch to stack frames in place. Exit with momentum. Obstacles and knockback stun you for one second. Cast on an enemy to stun it.");
