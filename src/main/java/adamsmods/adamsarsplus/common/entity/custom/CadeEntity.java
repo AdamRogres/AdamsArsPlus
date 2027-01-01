@@ -39,7 +39,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.MoveControl;
+import adamsmods.adamsarsplus.util.BossCombatRules.Style;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -86,7 +86,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         super(pEntityType, pLevel);
 
         this.bossEvent = (ServerBossEvent)(new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
-        this.moveControl = new BossMoveControl(this);
+        this.moveControl = new BossFlight(this, Style.CADE, this::chooseSpell);
     }
 
     public CadeEntity(Level pLevel){
@@ -347,33 +347,12 @@ public class CadeEntity extends Monster implements RangedAttackMob {
     }
 
     // Goals and Movement
-    class BossMoveControl extends MoveControl {
-        public BossMoveControl(CadeEntity pCade) {
-            super(pCade);
-        }
+    private BossFlight flight() {
+        return (BossFlight) getMoveControl();
+    }
 
-        public void tick() {
-            if (this.operation == Operation.MOVE_TO) {
-                Vec3 $$0 = new Vec3(this.wantedX - CadeEntity.this.getX(), this.wantedY - CadeEntity.this.getY(), this.wantedZ - CadeEntity.this.getZ());
-                double $$1 = $$0.length();
-                if ($$1 < CadeEntity.this.getBoundingBox().getSize()) {
-                    this.operation = Operation.WAIT;
-                    CadeEntity.this.setDeltaMovement(CadeEntity.this.getDeltaMovement().scale((double)0.5F));
-                } else {
-                    CadeEntity.this.setDeltaMovement(CadeEntity.this.getDeltaMovement().add($$0.scale(this.speedModifier * 0.05 / $$1)));
-                    if (CadeEntity.this.getTarget() == null) {
-                        Vec3 $$2 = CadeEntity.this.getDeltaMovement();
-                        CadeEntity.this.setYRot(-((float) Mth.atan2($$2.x, $$2.z)) * (180F / (float)Math.PI));
-                        CadeEntity.this.yBodyRot = CadeEntity.this.getYRot();
-                    } else {
-                        double $$3 = CadeEntity.this.getTarget().getX() - CadeEntity.this.getX();
-                        double $$4 = CadeEntity.this.getTarget().getZ() - CadeEntity.this.getZ();
-                        CadeEntity.this.setYRot(-((float)Mth.atan2($$3, $$4)) * (180F / (float)Math.PI));
-                        CadeEntity.this.yBodyRot = CadeEntity.this.getYRot();
-                    }
-                }
-            }
-        }
+    private int chooseSpell() {
+        return flight().choose(castACooldown, castBCooldown, castCCooldown, castDCooldown, castECooldown);
     }
 
     class CadeEntityAvoidMoveGoal extends Goal {
@@ -382,7 +361,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return !CadeEntity.this.getMoveControl().hasWanted() && CadeEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
+            return CadeEntity.this.getTarget() == null && !CadeEntity.this.getMoveControl().hasWanted() && CadeEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
         }
 
         public boolean canContinueToUse() {
@@ -402,18 +381,6 @@ public class CadeEntity extends Monster implements RangedAttackMob {
                         break;
                     }
                 } 
-            } else {
-                BlockPos $$2 = $$0.offset(CadeEntity.this.random.nextInt(15) - 7, CadeEntity.this.random.nextInt(11) - 5, CadeEntity.this.random.nextInt(15) - 7);
-                
-                for(int $$1 = 0; $$1 < 3; ++$$1) {
-                    BlockPos $$3 = $$0.offset(CadeEntity.this.random.nextInt(15) - 7, CadeEntity.this.random.nextInt(11) - 5, CadeEntity.this.random.nextInt(15) - 7);
-                    if($$3.distToCenterSqr(CadeEntity.this.getTarget().position()) > $$2.distToCenterSqr(CadeEntity.this.getTarget().position())){
-                        $$2 = $$3;
-                    }
-                    if (CadeEntity.this.level().isEmptyBlock($$2)) {
-                        CadeEntity.this.moveControl.setWantedPosition((double)$$2.getX() + (double)0.5F, (double)$$2.getY() + (double)0.5F, (double)$$2.getZ() + (double)0.5F, (double)0.25F);
-                    }
-                }
             }
         }
     }
@@ -456,7 +423,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
                 BossSpells.applyStyle(projectileSpell, spell);
             }
 
-            projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 1.0f, 0.8f);
+            BossFlight.shoot(projectileSpell, CadeEntity.this, 1.0f);
 
             entity.level().addFreshEntity(projectileSpell);
 
@@ -464,11 +431,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CadeEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 0;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CadeEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(CadeEntity.this);
         }
 
         public void start() {
@@ -477,14 +444,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             attackDelay = 15;
             ticksUntilNextAttack = 15;
 
-            LivingEntity $$0 = this.CadeEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CadeEntity.moveControl.setWantedPosition($$1.x + CadeEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CadeEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(0, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CadeEntity.setCastingA(false);
             this.CadeEntity.setAggressive(false);
@@ -516,7 +480,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CadeEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(CadeEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.CadeEntity.getLookControl().setLookAt(livingentity);
 
@@ -585,7 +549,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
                 BossSpells.applyStyle(projectileSpell, spell);
             }
 
-            projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 1.0f, 0.8f);
+            BossFlight.shoot(projectileSpell, CadeEntity.this, 1.0f);
 
             entity.level().addFreshEntity(projectileSpell);
 
@@ -593,11 +557,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CadeEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 1;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CadeEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(CadeEntity.this);
         }
 
         public void start() {
@@ -606,14 +570,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             attackDelay = 15;
             ticksUntilNextAttack = 15;
 
-            LivingEntity $$0 = this.CadeEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CadeEntity.moveControl.setWantedPosition($$1.x + CadeEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CadeEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(1, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CadeEntity.setCastingB(false);
             this.CadeEntity.setAggressive(false);
@@ -645,7 +606,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CadeEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(CadeEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.CadeEntity.getLookControl().setLookAt(livingentity);
 
@@ -682,9 +643,6 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         private final double speedModifier;
         private final float attackRadiusSqr;
         private int seeTime;
-        private boolean strafingClockwise;
-        private boolean strafingBackwards;
-        private int strafingTime = -1;
         boolean hasAnimated;
         int animatedTicks;
         int delayTicks;
@@ -717,7 +675,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             this.CadeEntity.castCCooldown = random.nextInt(300) + 300;
             int time = 100;
 
-            Vec3 pos = this.CadeEntity.position();
+            Vec3 pos = CadeEntity.this.getTarget().position();
 
             AdamsArsPlus.setInterval(() -> {
 
@@ -735,11 +693,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CadeEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 2;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CadeEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(CadeEntity.this);
         }
 
         public void start() {
@@ -748,14 +706,12 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             attackDelay = 15;
             ticksUntilNextAttack = 15;
 
-            LivingEntity $$0 = this.CadeEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CadeEntity.moveControl.setWantedPosition($$1.x + CadeEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CadeEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            this.seeTime = 0;
+            flight().beginSpell(2, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CadeEntity.setCastingB(false);
             this.CadeEntity.setAggressive(false);
@@ -787,54 +743,9 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CadeEntity.getTarget();
             if (livingentity != null) {
-                double d0 = this.CadeEntity.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
-                boolean canSeeEnemy = this.CadeEntity.getSensing().hasLineOfSight(livingentity);
-                if (canSeeEnemy != this.seeTime > 0) {
-                    this.seeTime = 0;
-                }
-
-                if (canSeeEnemy) {
-                    ++this.seeTime;
-                } else {
-                    --this.seeTime;
-                }
-
-                if (!(d0 > (double)this.attackRadiusSqr) && this.seeTime >= 20) {
-                    this.CadeEntity.getNavigation().stop();
-                    ++this.strafingTime;
-                } else {
-                    this.CadeEntity.getNavigation().moveTo(livingentity, this.speedModifier);
-                    this.strafingTime = -1;
-                }
-
-                if (this.strafingTime >= 10) {
-                    if ((double)this.CadeEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingClockwise = !this.strafingClockwise;
-                    }
-
-                    if ((double)this.CadeEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingBackwards = !this.strafingBackwards;
-                    }
-
-                    this.strafingTime = 0;
-                }
-
-                if (this.strafingTime > -1) {
-                    if (d0 > (double)(this.attackRadiusSqr * 0.75F)) {
-                        this.strafingBackwards = false;
-                    } else if (d0 < (double)(this.attackRadiusSqr * 0.25F)) {
-                        this.strafingBackwards = true;
-                    }
-
-                    this.CadeEntity.getMoveControl().strafe(this.strafingBackwards ? -0.5F : 0.5F, this.strafingClockwise ? 0.5F : -0.5F);
-                    this.CadeEntity.lookAt(livingentity, 30.0F, 30.0F);
-                } else {
-                    this.CadeEntity.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
-                }
-
-                if (this.seeTime >= 20 && !this.hasAnimated) {
-                    this.hasAnimated = true;
-                }
+                // Flight planning owns movement. Keep the original sight windup.
+                this.seeTime++;
+                this.hasAnimated = this.seeTime >= 20;
 
                 if (this.hasAnimated) {
                     shouldCountTillNextAttack = true;
@@ -873,9 +784,6 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         private final double speedModifier;
         private final float attackRadiusSqr;
         private int seeTime;
-        private boolean strafingClockwise;
-        private boolean strafingBackwards;
-        private int strafingTime = -1;
         boolean hasAnimated;
         int animatedTicks;
         int delayTicks;
@@ -908,7 +816,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             this.CadeEntity.castDCooldown = random.nextInt(300) + 300;
             int time = 150;
 
-            Vec3 pos = this.CadeEntity.position();
+            Vec3 pos = CadeEntity.this.getTarget().position();
 
             AdamsArsPlus.setInterval(() -> {
 
@@ -926,11 +834,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CadeEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 3;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CadeEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(CadeEntity.this);
         }
 
         public void start() {
@@ -939,14 +847,12 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             attackDelay = 15;
             ticksUntilNextAttack = 15;
 
-            LivingEntity $$0 = this.CadeEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CadeEntity.moveControl.setWantedPosition($$1.x + CadeEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CadeEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            this.seeTime = 0;
+            flight().beginSpell(3, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CadeEntity.setCastingB(false);
             this.CadeEntity.setAggressive(false);
@@ -978,54 +884,9 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CadeEntity.getTarget();
             if (livingentity != null) {
-                double d0 = this.CadeEntity.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
-                boolean canSeeEnemy = this.CadeEntity.getSensing().hasLineOfSight(livingentity);
-                if (canSeeEnemy != this.seeTime > 0) {
-                    this.seeTime = 0;
-                }
-
-                if (canSeeEnemy) {
-                    ++this.seeTime;
-                } else {
-                    --this.seeTime;
-                }
-
-                if (!(d0 > (double)this.attackRadiusSqr) && this.seeTime >= 20) {
-                    this.CadeEntity.getNavigation().stop();
-                    ++this.strafingTime;
-                } else {
-                    this.CadeEntity.getNavigation().moveTo(livingentity, this.speedModifier);
-                    this.strafingTime = -1;
-                }
-
-                if (this.strafingTime >= 10) {
-                    if ((double)this.CadeEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingClockwise = !this.strafingClockwise;
-                    }
-
-                    if ((double)this.CadeEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingBackwards = !this.strafingBackwards;
-                    }
-
-                    this.strafingTime = 0;
-                }
-
-                if (this.strafingTime > -1) {
-                    if (d0 > (double)(this.attackRadiusSqr * 0.75F)) {
-                        this.strafingBackwards = false;
-                    } else if (d0 < (double)(this.attackRadiusSqr * 0.25F)) {
-                        this.strafingBackwards = true;
-                    }
-
-                    this.CadeEntity.getMoveControl().strafe(this.strafingBackwards ? -0.5F : 0.5F, this.strafingClockwise ? 0.5F : -0.5F);
-                    this.CadeEntity.lookAt(livingentity, 30.0F, 30.0F);
-                } else {
-                    this.CadeEntity.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
-                }
-
-                if (this.seeTime >= 20 && !this.hasAnimated) {
-                    this.hasAnimated = true;
-                }
+                // Flight planning owns movement. Keep the original sight windup.
+                this.seeTime++;
+                this.hasAnimated = this.seeTime >= 20;
 
                 if (this.hasAnimated) {
                     shouldCountTillNextAttack = true;
@@ -1091,7 +952,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             EntitySpellResolver resolver = new EntitySpellResolver(new SpellContext(entity.level(), spell, entity, new LivingCaster(entity)).withColors(color));
             DetonateProjectile projectileSpell = new DetonateProjectile(entity.level(), resolver);
 
-            projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 0.3f, 0.8f);
+            BossFlight.shoot(projectileSpell, CadeEntity.this, 0.3f);
 
             if (!spell.isEmpty()) {
                 BossSpells.applyStyle(projectileSpell, spell);
@@ -1103,11 +964,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CadeEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 4;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CadeEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(CadeEntity.this);
         }
 
         public void start() {
@@ -1116,14 +977,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             attackDelay = 15;
             ticksUntilNextAttack = 15;
 
-            LivingEntity $$0 = this.CadeEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CadeEntity.moveControl.setWantedPosition($$1.x + CadeEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CadeEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(4, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CadeEntity.setCastingA(false);
             this.CadeEntity.setAggressive(false);
@@ -1155,7 +1013,7 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CadeEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(CadeEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.CadeEntity.getLookControl().setLookAt(livingentity);
 
@@ -1192,9 +1050,6 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         private final double speedModifier;
         private final float attackRadiusSqr;
         private int seeTime;
-        private boolean strafingClockwise;
-        private boolean strafingBackwards;
-        private int strafingTime = -1;
         boolean hasAnimated;
         int animatedTicks;
         int delayTicks;
@@ -1231,11 +1086,11 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CadeEntity.getTarget() != null;
+            return this.canUse.get() && flight().domainReady(CadeDomainSpell);
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CadeEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && flight().domainReady(CadeDomainSpell);
         }
 
         public void start() {
@@ -1244,14 +1099,12 @@ public class CadeEntity extends Monster implements RangedAttackMob {
             attackDelay = 10;
             ticksUntilNextAttack = 10;
 
-            LivingEntity $$0 = this.CadeEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CadeEntity.moveControl.setWantedPosition($$1.x + CadeEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CadeEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            this.seeTime = 0;
+            flight().beginCast(true, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CadeEntity.setUsingDomain(false);
             this.CadeEntity.setAggressive(false);
@@ -1283,57 +1136,9 @@ public class CadeEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CadeEntity.getTarget();
             if (livingentity != null) {
-                double d0 = this.CadeEntity.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
-                boolean canSeeEnemy = this.CadeEntity.getSensing().hasLineOfSight(livingentity);
-                if (canSeeEnemy != this.seeTime > 0) {
-                    this.seeTime = 0;
-                }
-
-                if (canSeeEnemy) {
-                    ++this.seeTime;
-                } else {
-                    --this.seeTime;
-                }
-
-                boolean targetInDomain = adamsmods.adamsarsplus.util.BossDomainRange.containsTarget(
-                        this.CadeEntity, livingentity, CadeDomainSpell);
-                if (targetInDomain && this.seeTime >= 20) {
-                    this.CadeEntity.getNavigation().stop();
-                    ++this.strafingTime;
-                } else {
-                    this.CadeEntity.getNavigation().moveTo(livingentity, this.speedModifier);
-                    this.strafingTime = -1;
-                }
-
-                if (this.strafingTime >= 10) {
-                    if ((double)this.CadeEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingClockwise = !this.strafingClockwise;
-                    }
-
-                    if ((double)this.CadeEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingBackwards = !this.strafingBackwards;
-                    }
-
-                    this.strafingTime = 0;
-                }
-
-                if (this.strafingTime > -1) {
-                    if (d0 > (double)(this.attackRadiusSqr * 0.75F)) {
-                        this.strafingBackwards = false;
-                    } else if (d0 < (double)(this.attackRadiusSqr * 0.25F)) {
-                        this.strafingBackwards = true;
-                    }
-
-                    this.CadeEntity.getMoveControl().strafe(this.strafingBackwards ? -0.5F : 0.5F, this.strafingClockwise ? 0.5F : -0.5F);
-                    this.CadeEntity.lookAt(livingentity, 30.0F, 30.0F);
-                } else {
-                    this.CadeEntity.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
-                }
-
-                if (!targetInDomain) this.hasAnimated = false;
-                if (targetInDomain && this.seeTime >= 20 && !this.hasAnimated) {
-                    this.hasAnimated = true;
-                }
+                // Flight planning owns movement. Keep the original sight windup.
+                this.seeTime++;
+                this.hasAnimated = this.seeTime >= 20;
 
                 if (this.hasAnimated) {
                     shouldCountTillNextAttack = true;

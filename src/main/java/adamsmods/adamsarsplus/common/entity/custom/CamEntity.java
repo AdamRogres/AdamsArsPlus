@@ -33,7 +33,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.MoveControl;
+import adamsmods.adamsarsplus.util.BossCombatRules.Style;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -48,6 +48,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import adamsmods.adamsarsplus.event.Projection;
+import adamsmods.adamsarsplus.registry.ModPotions;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
@@ -88,7 +90,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
         super(pEntityType, pLevel);
 
         this.bossEvent = (ServerBossEvent)(new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
-        this.moveControl = new BossMoveControl(this);
+        this.moveControl = new BossFlight(this, Style.CAM, this::chooseSpell);
     }
 
     public CamEntity(Level pLevel){
@@ -338,6 +340,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
     protected void registerGoals(){
         this.goalSelector.addGoal(0, new FloatGoal(this));
 
+        this.goalSelector.addGoal(1, new ProjectionDash());
         this.goalSelector.addGoal(1, new CamAttackGoalAB(this, 1.5D, true, () -> attackABCooldown != 0));
         this.goalSelector.addGoal(2, new CamDomainGoal(this, 1.0D, 20f, () -> domainCooldown <= 0, 0, 13));
         this.goalSelector.addGoal(2, new CamCastingGoalB(this, 1.0D, 35f, () -> castingBCooldown <= 0, 0, 12));
@@ -410,33 +413,45 @@ public class CamEntity extends Monster implements RangedAttackMob {
     }
 
     // Goals and Movement
-    class BossMoveControl extends MoveControl {
-        public BossMoveControl(CamEntity pCam) {
-            super(pCam);
+    private final class ProjectionDash extends Goal {
+        private int ready;
+        private Vec3 end;
+
+        ProjectionDash() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+
+        @Override public boolean canUse() {
+            if (tickCount < ready || !flight().freeToReact() || attackABCooldown > 0
+                    || isPassenger() || Projection.active(CamEntity.this) || hasEffect(ModPotions.PROJECTION_STUN)
+                    || !BossFlight.visible(CamEntity.this)) return false;
+            LivingEntity enemy = getTarget();
+            double range = distanceTo(enemy);
+            if (range < 4 && !BossFlight.danger(CamEntity.this, 8)) return false;
+            ready = tickCount + 12;
+            end = flight().dashEnd(enemy);
+            return end != null;
         }
 
-        public void tick() {
-            if (this.operation == Operation.MOVE_TO) {
-                Vec3 $$0 = new Vec3(this.wantedX - CamEntity.this.getX(), this.wantedY - CamEntity.this.getY(), this.wantedZ - CamEntity.this.getZ());
-                double $$1 = $$0.length();
-                if ($$1 < CamEntity.this.getBoundingBox().getSize()) {
-                    this.operation = Operation.WAIT;
-                    CamEntity.this.setDeltaMovement(CamEntity.this.getDeltaMovement().scale((double)0.5F));
-                } else {
-                    CamEntity.this.setDeltaMovement(CamEntity.this.getDeltaMovement().add($$0.scale(this.speedModifier * 0.05 / $$1)));
-                    if (CamEntity.this.getTarget() == null) {
-                        Vec3 $$2 = CamEntity.this.getDeltaMovement();
-                        CamEntity.this.setYRot(-((float) Mth.atan2($$2.x, $$2.z)) * (180F / (float)Math.PI));
-                        CamEntity.this.yBodyRot = CamEntity.this.getYRot();
-                    } else {
-                        double $$3 = CamEntity.this.getTarget().getX() - CamEntity.this.getX();
-                        double $$4 = CamEntity.this.getTarget().getZ() - CamEntity.this.getZ();
-                        CamEntity.this.setYRot(-((float)Mth.atan2($$3, $$4)) * (180F / (float)Math.PI));
-                        CamEntity.this.yBodyRot = CamEntity.this.getYRot();
-                    }
-                }
-            }
+        @Override public void start() {
+            ready = tickCount + 100;
+            getNavigation().stop();
+            setDeltaMovement(Vec3.ZERO);
+            Vec3 eye = end.add(0, getEyeHeight(), 0);
+            var aim = net.minecraft.world.phys.BlockHitResult.miss(eye, net.minecraft.core.Direction.UP,
+                    net.minecraft.core.BlockPos.containing(eye));
+            Projection.begin(CamEntity.this, aim, 6, 6, 8, 0, ignored -> false);
         }
+
+        @Override public boolean canContinueToUse() {
+            return Projection.active(CamEntity.this) || hasEffect(ModPotions.PROJECTION_STUN);
+        }
+    }
+
+    private BossFlight flight() {
+        return (BossFlight) getMoveControl();
+    }
+
+    private int chooseSpell() {
+        return flight().choose(castingCooldown, castingBCooldown, castingCCooldown);
     }
 
     class CamEntityRandomMoveGoal extends Goal {
@@ -445,7 +460,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return !CamEntity.this.getMoveControl().hasWanted() && CamEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
+            return CamEntity.this.getTarget() == null && !CamEntity.this.getMoveControl().hasWanted() && CamEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
         }
 
         public boolean canContinueToUse() {
@@ -502,6 +517,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -539,6 +555,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -616,6 +633,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttackingAA(false);
@@ -679,6 +697,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -716,6 +735,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -792,6 +812,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttackingAB(false);
@@ -855,6 +876,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -894,6 +916,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -980,6 +1003,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttackingB(false);
@@ -1042,7 +1066,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
             EntitySpellResolver resolver = new EntitySpellResolver(new SpellContext(entity.level(), spell, entity, new LivingCaster(entity)).withColors(color));
             DetonateProjectile projectileSpell = new DetonateProjectile(entity.level(), resolver);
 
-            projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 1.0f, 0.8f);
+            BossFlight.shoot(projectileSpell, CamEntity.this, 1.0f);
 
             if (!spell.isEmpty()) {
                 BossSpells.applyStyle(projectileSpell, spell);
@@ -1054,11 +1078,11 @@ public class CamEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CamEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 0;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CamEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(CamEntity.this);
         }
 
         public void start() {
@@ -1067,14 +1091,11 @@ public class CamEntity extends Monster implements RangedAttackMob {
             attackDelay = 12;
             ticksUntilNextAttack = 12;
 
-            LivingEntity $$0 = this.CamEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CamEntity.moveControl.setWantedPosition($$1.x + CamEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CamEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(0, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CamEntity.setCasting(false);
             this.CamEntity.setAggressive(false);
@@ -1106,7 +1127,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CamEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(CamEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.CamEntity.getLookControl().setLookAt(livingentity);
 
@@ -1173,16 +1194,15 @@ public class CamEntity extends Monster implements RangedAttackMob {
 
             int time = 75;
 
-            Vec3 pos = this.CamEntity.position();
 
             AdamsArsPlus.setInterval(() -> {
+                if (!BossFlight.visible(CamEntity.this)) return;
                 if(CamEntity.getTarget() != null){
                     this.CamEntity.getLookControl().setLookAt(CamEntity.getTarget());
                 }
 
                 EntityProjectileSpell projectileSpell = new EntityProjectileSpell(entity.level(), resolver);
-                projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 1.0f, 0.8f);
-                projectileSpell.setPos(pos);
+                BossFlight.shoot(projectileSpell, CamEntity.this, 1.0f);
 
                 if (!spell.isEmpty()) {
                     BossSpells.applyStyle(projectileSpell, spell);
@@ -1194,11 +1214,11 @@ public class CamEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CamEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 1;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CamEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(CamEntity.this);
         }
 
         public void start() {
@@ -1207,14 +1227,11 @@ public class CamEntity extends Monster implements RangedAttackMob {
             attackDelay = 12;
             ticksUntilNextAttack = 12;
 
-            LivingEntity $$0 = this.CamEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CamEntity.moveControl.setWantedPosition($$1.x + CamEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CamEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(1, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CamEntity.setCasting(false);
             this.CamEntity.setAggressive(false);
@@ -1246,7 +1263,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CamEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(CamEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.CamEntity.getLookControl().setLookAt(livingentity);
 
@@ -1314,11 +1331,11 @@ public class CamEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CamEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 2;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CamEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(CamEntity.this);
         }
 
         public void start() {
@@ -1327,14 +1344,11 @@ public class CamEntity extends Monster implements RangedAttackMob {
             attackDelay = 12;
             ticksUntilNextAttack = 12;
 
-            LivingEntity $$0 = this.CamEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CamEntity.moveControl.setWantedPosition($$1.x + CamEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CamEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(2, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CamEntity.setCasting(false);
             this.CamEntity.setAggressive(false);
@@ -1366,7 +1380,7 @@ public class CamEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CamEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(CamEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.CamEntity.getLookControl().setLookAt(livingentity);
 
@@ -1401,9 +1415,6 @@ public class CamEntity extends Monster implements RangedAttackMob {
         private final double speedModifier;
         private final float attackRadiusSqr;
         private int seeTime;
-        private boolean strafingClockwise;
-        private boolean strafingBackwards;
-        private int strafingTime = -1;
         boolean hasAnimated;
         int animatedTicks;
         int delayTicks;
@@ -1440,11 +1451,11 @@ public class CamEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.CamEntity.getTarget() != null;
+            return this.canUse.get() && flight().domainReady(CamDomainSpell);
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.CamEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && flight().domainReady(CamDomainSpell);
         }
 
         public void start() {
@@ -1453,14 +1464,12 @@ public class CamEntity extends Monster implements RangedAttackMob {
             attackDelay = 13;
             ticksUntilNextAttack = 7;
 
-            LivingEntity $$0 = this.CamEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.CamEntity.moveControl.setWantedPosition($$1.x + CamEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + CamEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            this.seeTime = 0;
+            flight().beginCast(true, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.CamEntity.setUsingDomain(false);
             this.CamEntity.setAggressive(false);
@@ -1492,57 +1501,9 @@ public class CamEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.CamEntity.getTarget();
             if (livingentity != null) {
-                double d0 = this.CamEntity.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
-                boolean canSeeEnemy = this.CamEntity.getSensing().hasLineOfSight(livingentity);
-                if (canSeeEnemy != this.seeTime > 0) {
-                    this.seeTime = 0;
-                }
-
-                if (canSeeEnemy) {
-                    ++this.seeTime;
-                } else {
-                    --this.seeTime;
-                }
-
-                boolean targetInDomain = adamsmods.adamsarsplus.util.BossDomainRange.containsTarget(
-                        this.CamEntity, livingentity, CamDomainSpell);
-                if (targetInDomain && this.seeTime >= 20) {
-                    this.CamEntity.getNavigation().stop();
-                    ++this.strafingTime;
-                } else {
-                    this.CamEntity.getNavigation().moveTo(livingentity, this.speedModifier);
-                    this.strafingTime = -1;
-                }
-
-                if (this.strafingTime >= 10) {
-                    if ((double)this.CamEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingClockwise = !this.strafingClockwise;
-                    }
-
-                    if ((double)this.CamEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingBackwards = !this.strafingBackwards;
-                    }
-
-                    this.strafingTime = 0;
-                }
-
-                if (this.strafingTime > -1) {
-                    if (d0 > (double)(this.attackRadiusSqr * 0.75F)) {
-                        this.strafingBackwards = false;
-                    } else if (d0 < (double)(this.attackRadiusSqr * 0.25F)) {
-                        this.strafingBackwards = true;
-                    }
-
-                    this.CamEntity.getMoveControl().strafe(this.strafingBackwards ? -0.5F : 0.5F, this.strafingClockwise ? 0.5F : -0.5F);
-                    this.CamEntity.lookAt(livingentity, 30.0F, 30.0F);
-                } else {
-                    this.CamEntity.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
-                }
-
-                if (!targetInDomain) this.hasAnimated = false;
-                if (targetInDomain && this.seeTime >= 20 && !this.hasAnimated) {
-                    this.hasAnimated = true;
-                }
+                // Flight planning owns movement. Keep the original sight windup.
+                this.seeTime++;
+                this.hasAnimated = this.seeTime >= 20;
 
                 if (this.hasAnimated) {
                     shouldCountTillNextAttack = true;

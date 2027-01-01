@@ -78,6 +78,14 @@ public class EffectConjureArrow extends AbstractEffect {
         int counter = 0;
         int counter2 = 0;
 
+        float pitch = shooter.getXRot(), yaw = shooter.getYRot();
+        if (shooter instanceof adamsmods.adamsarsplus.common.entity.custom.JoshEntity josh && josh.getTarget() != null) {
+            Vec3 delta = adamsmods.adamsarsplus.common.entity.custom.BossFlight.aim(josh, velocity)
+                    .subtract(pos.add(0, 1, 0));
+            pitch = (float) -Math.toDegrees(Math.atan2(delta.y, delta.horizontalDistance()));
+            yaw = (float) -Math.toDegrees(Math.atan2(delta.x, delta.z));
+        }
+
         // Shoot projectiles at target
         for (Arrow proj : projectiles) {
 
@@ -88,9 +96,9 @@ public class EffectConjureArrow extends AbstractEffect {
 
             if (!(shooter instanceof FakePlayer)) {
                 if(stats.isRandomized()){
-                    this.shootEntity(proj, shooter.getXRot() - (Math.round(counter2 / 2.0) + (float)proj.getRandomX(3)) * 5, shooter.getYRot() + (Math.round(counter / 2.0) + (float)proj.getRandomX(3)) * 5 * opposite - counter2 * 0.5f, 0.0F, velocity, 0.8f);
+                    this.shootEntity(proj, pitch - (Math.round(counter2 / 2.0) + (float)proj.getRandomX(3)) * 5, yaw + (Math.round(counter / 2.0) + (float)proj.getRandomX(3)) * 5 * opposite - counter2 * 0.5f, 0.0F, velocity, 0.8f);
                 } else {
-                    this.shootEntity(proj, shooter.getXRot() - Math.round(counter2 / 2.0) * 5, shooter.getYRot() + Math.round(counter / 2.0) * 5 * opposite - counter2 * 0.5f, 0.0F, velocity, 0.8f);
+                    this.shootEntity(proj, pitch - Math.round(counter2 / 2.0) * 5, yaw + Math.round(counter / 2.0) * 5 * opposite - counter2 * 0.5f, 0.0F, velocity, 0.8f);
                 }
             } else {
                 proj.shoot(direction.x, direction.y, direction.z, velocity, 0.8F);

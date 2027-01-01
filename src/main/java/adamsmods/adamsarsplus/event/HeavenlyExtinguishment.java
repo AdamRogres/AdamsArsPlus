@@ -25,6 +25,12 @@ public final class HeavenlyExtinguishment {
     private static final ResourceKey<Enchantment> KEY = ResourceKey.create(Registries.ENCHANTMENT,
             AdamsArsPlus.prefix("heavenly_extinguishment"));
 
+    public static void enchantAxe(LivingEntity owner, ItemStack axe) {
+        if (enchanted(owner, axe)) return;
+        owner.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(KEY)
+                .ifPresent(holder -> axe.enchant(holder, 1));
+    }
+
     private static boolean enchanted(LivingEntity target, ItemStack weapon) {
         if (weapon == null || weapon.isEmpty() || target.level().isClientSide()) return false;
         return target.registryAccess().registryOrThrow(Registries.ENCHANTMENT).getHolder(KEY)

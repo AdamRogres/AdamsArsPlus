@@ -79,6 +79,10 @@ public final class Projection {
         path.send(Action.START, subject.position());
     }
 
+    public static boolean active(LivingEntity subject) {
+        return ACTIVE.containsKey(subject);
+    }
+
     public static void attackInput(ServerPlayer subject, boolean down) {
         Projection path = ACTIVE.get(subject);
         if (path != null && path.elapsed < path.duration) path.attacking = down;

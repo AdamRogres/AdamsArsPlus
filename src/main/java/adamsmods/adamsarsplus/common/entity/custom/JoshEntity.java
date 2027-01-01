@@ -32,7 +32,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.MoveControl;
+import adamsmods.adamsarsplus.util.BossCombatRules.Style;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -85,7 +85,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         super(pEntityType, pLevel);
 
         this.bossEvent = (ServerBossEvent)(new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
-        this.moveControl = new BossMoveControl(this);
+        this.moveControl = new BossFlight(this, Style.JOSH, this::chooseSpell);
     }
 
     public JoshEntity(Level pLevel){
@@ -147,7 +147,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         } else {
             // Animation conditions
             this.setBlocking(this.blockCount > 0 && !this.isAttacking());
-            this.setCasting((this.shooting > 0 || this.castingCooldown <= 0 || (this.castingBCooldown <= 0) || (this.castingCCooldown <= 0)) && !this.isAttacking());
+            this.setCasting((shooting > 0 || flight().casting()) && !isAttacking());
             this.setNotCasting(!this.isCasting() && !this.isAttacking());
         }
 
@@ -240,8 +240,8 @@ public class JoshEntity extends Monster implements RangedAttackMob {
     public void setCasting(boolean casting) { this.entityData.set(CASTING, casting); }
     public boolean isCasting(){ return this.entityData.get(CASTING); }
 
-    public void setNotCasting(boolean casting) { this.entityData.set(CASTING, casting); }
-    public boolean isNotCasting(){ return this.entityData.get(CASTING); }
+    public void setNotCasting(boolean casting) { this.entityData.set(NOT_CASTING, casting); }
+    public boolean isNotCasting(){ return this.entityData.get(NOT_CASTING); }
 
     public void setUsingDomain(boolean usingDomain) { this.entityData.set(CASTING_DOMAIN, usingDomain); }
     public boolean isUsingDomain(){ return this.entityData.get(CASTING_DOMAIN); }
@@ -352,7 +352,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         this.goalSelector.addGoal(3, new JoshCastingGoalB<>(this, 0.9d, 50f, ()-> this.castingBCooldown <= 0, 0, 0));
         this.goalSelector.addGoal(4, new JoshCastingGoalA<>(this, 0.9d, 50f, ()-> this.castingCooldown <= 0, 0, 0));
 
-        this.goalSelector.addGoal(5, new JoshAttackGoal(this, 1.2d, true, ()-> !this.isCasting()));
+        this.goalSelector.addGoal(5, new JoshAttackGoal(this, 1.2d, true, ()-> shooting <= 0 || getTarget() != null && distanceToSqr(getTarget()) < 16));
 
         this.goalSelector.addGoal(7, new JoshEntityRandomMoveGoal());
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -405,33 +405,12 @@ public class JoshEntity extends Monster implements RangedAttackMob {
     }
 
     // Goals and Movement
-    class BossMoveControl extends MoveControl {
-        public BossMoveControl(JoshEntity pJosh) {
-            super(pJosh);
-        }
+    private BossFlight flight() {
+        return (BossFlight) getMoveControl();
+    }
 
-        public void tick() {
-            if (this.operation == Operation.MOVE_TO) {
-                Vec3 $$0 = new Vec3(this.wantedX - JoshEntity.this.getX(), this.wantedY - JoshEntity.this.getY(), this.wantedZ - JoshEntity.this.getZ());
-                double $$1 = $$0.length();
-                if ($$1 < JoshEntity.this.getBoundingBox().getSize()) {
-                    this.operation = Operation.WAIT;
-                    JoshEntity.this.setDeltaMovement(JoshEntity.this.getDeltaMovement().scale((double)0.5F));
-                } else {
-                    JoshEntity.this.setDeltaMovement(JoshEntity.this.getDeltaMovement().add($$0.scale(this.speedModifier * 0.05 / $$1)));
-                    if (JoshEntity.this.getTarget() == null) {
-                        Vec3 $$2 = JoshEntity.this.getDeltaMovement();
-                        JoshEntity.this.setYRot(-((float) Mth.atan2($$2.x, $$2.z)) * (180F / (float)Math.PI));
-                        JoshEntity.this.yBodyRot = JoshEntity.this.getYRot();
-                    } else {
-                        double $$3 = JoshEntity.this.getTarget().getX() - JoshEntity.this.getX();
-                        double $$4 = JoshEntity.this.getTarget().getZ() - JoshEntity.this.getZ();
-                        JoshEntity.this.setYRot(-((float)Mth.atan2($$3, $$4)) * (180F / (float)Math.PI));
-                        JoshEntity.this.yBodyRot = JoshEntity.this.getYRot();
-                    }
-                }
-            }
-        }
+    private int chooseSpell() {
+        return flight().choose(castingCooldown, castingBCooldown, castingCCooldown);
     }
 
     class JoshEntityRandomMoveGoal extends Goal {
@@ -440,7 +419,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return !JoshEntity.this.getMoveControl().hasWanted() && JoshEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
+            return JoshEntity.this.getTarget() == null && !JoshEntity.this.getMoveControl().hasWanted() && JoshEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
         }
 
         public boolean canContinueToUse() {
@@ -497,6 +476,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -534,6 +514,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -601,6 +582,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttacking(false);
@@ -673,7 +655,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
                     this.JoshEntity.getLookControl().setLookAt(JoshEntity.getTarget());
                 }
 
-                if(!JoshEntity.isAttacking()){
+                if (!JoshEntity.isAttacking() && BossFlight.visible(JoshEntity)) {
                     resolver.onResolveEffect(entity.level(), new EntityHitResult(entity));
                 }
 
@@ -681,11 +663,11 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.JoshEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 0;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.JoshEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(JoshEntity.this);
         }
 
         public void start() {
@@ -694,14 +676,11 @@ public class JoshEntity extends Monster implements RangedAttackMob {
             attackDelay = 12;
             ticksUntilNextAttack = 12;
 
-            LivingEntity $$0 = this.JoshEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.JoshEntity.moveControl.setWantedPosition($$1.x + JoshEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + JoshEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(0, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.JoshEntity.setAggressive(false);
             this.animatedTicks = 0;
@@ -781,7 +760,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
             EntitySpellResolver resolver = new EntitySpellResolver(new SpellContext(entity.level(), spell, entity, new LivingCaster(entity)).withColors(color));
             DetonateProjectile projectileSpell = new DetonateProjectile(entity.level(), resolver);
 
-            projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 1.0f, 0.8f);
+            BossFlight.shoot(projectileSpell, JoshEntity.this, 1.0f);
 
             if (!spell.isEmpty()) {
                 BossSpells.applyStyle(projectileSpell, spell);
@@ -793,11 +772,11 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.JoshEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 1;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.JoshEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(JoshEntity.this);
         }
 
         public void start() {
@@ -806,14 +785,11 @@ public class JoshEntity extends Monster implements RangedAttackMob {
             attackDelay = 20;
             ticksUntilNextAttack = 20;
 
-            LivingEntity $$0 = this.JoshEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.JoshEntity.moveControl.setWantedPosition($$1.x + JoshEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + JoshEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(1, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.JoshEntity.setAggressive(false);
             this.animatedTicks = 0;
@@ -844,7 +820,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.JoshEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(JoshEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.JoshEntity.getLookControl().setLookAt(livingentity);
 
@@ -907,7 +883,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
             EntitySpellResolver resolver = new EntitySpellResolver(new SpellContext(entity.level(), spell, entity, new LivingCaster(entity)).withColors(color));
             DetonateProjectile projectileSpell = new DetonateProjectile(entity.level(), resolver);
 
-            projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 2.0f, 0.8f);
+            BossFlight.shoot(projectileSpell, JoshEntity.this, 2.0f);
 
             if (!spell.isEmpty()) {
                 BossSpells.applyStyle(projectileSpell, spell);
@@ -919,11 +895,11 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.JoshEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 2;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.JoshEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(JoshEntity.this);
         }
 
         public void start() {
@@ -932,14 +908,11 @@ public class JoshEntity extends Monster implements RangedAttackMob {
             attackDelay = 20;
             ticksUntilNextAttack = 20;
 
-            LivingEntity $$0 = this.JoshEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.JoshEntity.moveControl.setWantedPosition($$1.x + JoshEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + JoshEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(2, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.JoshEntity.setAggressive(false);
             this.animatedTicks = 0;
@@ -970,7 +943,7 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.JoshEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(JoshEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.JoshEntity.getLookControl().setLookAt(livingentity);
 
@@ -1005,9 +978,6 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         private final double speedModifier;
         private final float attackRadiusSqr;
         private int seeTime;
-        private boolean strafingClockwise;
-        private boolean strafingBackwards;
-        private int strafingTime = -1;
         boolean hasAnimated;
         int animatedTicks;
         int delayTicks;
@@ -1044,11 +1014,11 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.JoshEntity.getTarget() != null;
+            return this.canUse.get() && flight().domainReady(JoshDomainSpell);
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.JoshEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && flight().domainReady(JoshDomainSpell);
         }
 
         public void start() {
@@ -1057,14 +1027,12 @@ public class JoshEntity extends Monster implements RangedAttackMob {
             attackDelay = 10;
             ticksUntilNextAttack = 10;
 
-            LivingEntity $$0 = this.JoshEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.JoshEntity.moveControl.setWantedPosition($$1.x + JoshEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + JoshEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            this.seeTime = 0;
+            flight().beginCast(true, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.JoshEntity.setUsingDomain(false);
             this.JoshEntity.setAggressive(false);
@@ -1096,57 +1064,9 @@ public class JoshEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.JoshEntity.getTarget();
             if (livingentity != null) {
-                double d0 = this.JoshEntity.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
-                boolean canSeeEnemy = this.JoshEntity.getSensing().hasLineOfSight(livingentity);
-                if (canSeeEnemy != this.seeTime > 0) {
-                    this.seeTime = 0;
-                }
-
-                if (canSeeEnemy) {
-                    ++this.seeTime;
-                } else {
-                    --this.seeTime;
-                }
-
-                boolean targetInDomain = adamsmods.adamsarsplus.util.BossDomainRange.containsTarget(
-                        this.JoshEntity, livingentity, JoshDomainSpell);
-                if (targetInDomain && this.seeTime >= 20) {
-                    this.JoshEntity.getNavigation().stop();
-                    ++this.strafingTime;
-                } else {
-                    this.JoshEntity.getNavigation().moveTo(livingentity, this.speedModifier);
-                    this.strafingTime = -1;
-                }
-
-                if (this.strafingTime >= 10) {
-                    if ((double)this.JoshEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingClockwise = !this.strafingClockwise;
-                    }
-
-                    if ((double)this.JoshEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingBackwards = !this.strafingBackwards;
-                    }
-
-                    this.strafingTime = 0;
-                }
-
-                if (this.strafingTime > -1) {
-                    if (d0 > (double)(this.attackRadiusSqr * 0.75F)) {
-                        this.strafingBackwards = false;
-                    } else if (d0 < (double)(this.attackRadiusSqr * 0.25F)) {
-                        this.strafingBackwards = true;
-                    }
-
-                    this.JoshEntity.getMoveControl().strafe(this.strafingBackwards ? -0.5F : 0.5F, this.strafingClockwise ? 0.5F : -0.5F);
-                    this.JoshEntity.lookAt(livingentity, 30.0F, 30.0F);
-                } else {
-                    this.JoshEntity.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
-                }
-
-                if (!targetInDomain) this.hasAnimated = false;
-                if (targetInDomain && this.seeTime >= 20 && !this.hasAnimated) {
-                    this.hasAnimated = true;
-                }
+                // Flight planning owns movement. Keep the original sight windup.
+                this.seeTime++;
+                this.hasAnimated = this.seeTime >= 20;
 
                 if (this.hasAnimated) {
                     shouldCountTillNextAttack = true;

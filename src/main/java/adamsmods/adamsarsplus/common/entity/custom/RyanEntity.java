@@ -38,7 +38,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.MoveControl;
+import adamsmods.adamsarsplus.util.BossCombatRules.Style;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
@@ -90,7 +90,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
     public RyanEntity(EntityType<? extends Monster> pEntityType, Level pLevel){
         super(pEntityType, pLevel);
 
-        this.moveControl = new BossMoveControl(this);
+        this.moveControl = new BossFlight(this, Style.RYAN, this::chooseSpell);
         this.bossEvent = (ServerBossEvent)(new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
     }
 
@@ -346,33 +346,12 @@ public class RyanEntity extends Monster implements RangedAttackMob {
     }
 
     // Goals and Movement
-    class BossMoveControl extends MoveControl {
-        public BossMoveControl(RyanEntity pRyan) {
-            super(pRyan);
-        }
+    private BossFlight flight() {
+        return (BossFlight) getMoveControl();
+    }
 
-        public void tick() {
-            if (this.operation == Operation.MOVE_TO) {
-                Vec3 $$0 = new Vec3(this.wantedX - RyanEntity.this.getX(), this.wantedY - RyanEntity.this.getY(), this.wantedZ - RyanEntity.this.getZ());
-                double $$1 = $$0.length();
-                if ($$1 < RyanEntity.this.getBoundingBox().getSize()) {
-                    this.operation = Operation.WAIT;
-                    RyanEntity.this.setDeltaMovement(RyanEntity.this.getDeltaMovement().scale((double)0.5F));
-                } else {
-                    RyanEntity.this.setDeltaMovement(RyanEntity.this.getDeltaMovement().add($$0.scale(this.speedModifier * 0.05 / $$1)));
-                    if (RyanEntity.this.getTarget() == null) {
-                        Vec3 $$2 = RyanEntity.this.getDeltaMovement();
-                        RyanEntity.this.setYRot(-((float) Mth.atan2($$2.x, $$2.z)) * (180F / (float)Math.PI));
-                        RyanEntity.this.yBodyRot = RyanEntity.this.getYRot();
-                    } else {
-                        double $$3 = RyanEntity.this.getTarget().getX() - RyanEntity.this.getX();
-                        double $$4 = RyanEntity.this.getTarget().getZ() - RyanEntity.this.getZ();
-                        RyanEntity.this.setYRot(-((float)Mth.atan2($$3, $$4)) * (180F / (float)Math.PI));
-                        RyanEntity.this.yBodyRot = RyanEntity.this.getYRot();
-                    }
-                }
-            }
-        }
+    private int chooseSpell() {
+        return flight().choose(castCooldown, castBCooldown, castCCooldown);
     }
 
     class RyanChargeAttackGoal extends MeleeAttackGoal {
@@ -407,6 +386,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -444,6 +424,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -520,6 +501,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttacking(false);
@@ -554,7 +536,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return !RyanEntity.this.getMoveControl().hasWanted() && RyanEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
+            return RyanEntity.this.getTarget() == null && !RyanEntity.this.getMoveControl().hasWanted() && RyanEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
         }
 
         public boolean canContinueToUse() {
@@ -612,7 +594,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
             EntitySpellResolver resolver = new EntitySpellResolver(new SpellContext(entity.level(), spell, entity, new LivingCaster(entity)).withColors(color));
             EntityProjectileSpell projectileSpell = new EntityProjectileSpell(entity.level(), resolver);
 
-            projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 1.0f, 0.8f);
+            BossFlight.shoot(projectileSpell, RyanEntity.this, 1.0f);
 
             if (!spell.isEmpty()) {
                 BossSpells.applyStyle(projectileSpell, spell);
@@ -624,11 +606,11 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.ryanEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 0;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.ryanEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(RyanEntity.this);
         }
 
         public void start() {
@@ -637,14 +619,11 @@ public class RyanEntity extends Monster implements RangedAttackMob {
             attackDelay = 15;
             ticksUntilNextAttack = 15;
 
-            LivingEntity $$0 = this.ryanEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.ryanEntity.moveControl.setWantedPosition($$1.x + RyanEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + RyanEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(0, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.ryanEntity.setCasting(false);
             this.ryanEntity.setAggressive(false);
@@ -676,7 +655,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.ryanEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(RyanEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.ryanEntity.getLookControl().setLookAt(livingentity);
 
@@ -713,9 +692,6 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         private final double speedModifier;
         private final float attackRadiusSqr;
         private int seeTime;
-        private boolean strafingClockwise;
-        private boolean strafingBackwards;
-        private int strafingTime = -1;
         boolean hasAnimated;
         int animatedTicks;
         int delayTicks;
@@ -748,7 +724,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
             this.ryanEntity.castBCooldown = random.nextInt(400) + 160;
             int time = 100;
 
-            Vec3 pos = this.ryanEntity.position();
+            Vec3 pos = RyanEntity.this.getTarget().position();
 
             AdamsArsPlus.setInterval(() -> {
 
@@ -766,11 +742,11 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.ryanEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 1;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.ryanEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(RyanEntity.this);
         }
 
         public void start() {
@@ -779,14 +755,12 @@ public class RyanEntity extends Monster implements RangedAttackMob {
             attackDelay = 15;
             ticksUntilNextAttack = 15;
 
-            LivingEntity $$0 = this.ryanEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.ryanEntity.moveControl.setWantedPosition($$1.x + RyanEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + RyanEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            this.seeTime = 0;
+            flight().beginSpell(1, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.ryanEntity.setCasting(false);
             this.ryanEntity.setAggressive(false);
@@ -818,54 +792,9 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.ryanEntity.getTarget();
             if (livingentity != null) {
-                double d0 = this.ryanEntity.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
-                boolean canSeeEnemy = this.ryanEntity.getSensing().hasLineOfSight(livingentity);
-                if (canSeeEnemy != this.seeTime > 0) {
-                    this.seeTime = 0;
-                }
-
-                if (canSeeEnemy) {
-                    ++this.seeTime;
-                } else {
-                    --this.seeTime;
-                }
-
-                if (!(d0 > (double)this.attackRadiusSqr) && this.seeTime >= 20) {
-                    this.ryanEntity.getNavigation().stop();
-                    ++this.strafingTime;
-                } else {
-                    this.ryanEntity.getNavigation().moveTo(livingentity, this.speedModifier);
-                    this.strafingTime = -1;
-                }
-
-                if (this.strafingTime >= 10) {
-                    if ((double)this.ryanEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingClockwise = !this.strafingClockwise;
-                    }
-
-                    if ((double)this.ryanEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingBackwards = !this.strafingBackwards;
-                    }
-
-                    this.strafingTime = 0;
-                }
-
-                if (this.strafingTime > -1) {
-                    if (d0 > (double)(this.attackRadiusSqr * 0.75F)) {
-                        this.strafingBackwards = false;
-                    } else if (d0 < (double)(this.attackRadiusSqr * 0.25F)) {
-                        this.strafingBackwards = true;
-                    }
-
-                    this.ryanEntity.getMoveControl().strafe(this.strafingBackwards ? -0.5F : 0.5F, this.strafingClockwise ? 0.5F : -0.5F);
-                    this.ryanEntity.lookAt(livingentity, 30.0F, 30.0F);
-                } else {
-                    this.ryanEntity.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
-                }
-
-                if (this.seeTime >= 20 && !this.hasAnimated) {
-                    this.hasAnimated = true;
-                }
+                // Flight planning owns movement. Keep the original sight windup.
+                this.seeTime++;
+                this.hasAnimated = this.seeTime >= 20;
 
                 if (this.hasAnimated) {
                     shouldCountTillNextAttack = true;
@@ -940,16 +869,15 @@ public class RyanEntity extends Monster implements RangedAttackMob {
 
             int time = 50;
 
-            Vec3 pos = this.ryanEntity.position();
 
             AdamsArsPlus.setInterval(() -> {
+                if (!BossFlight.visible(RyanEntity.this)) return;
                 if(ryanEntity.getTarget() != null){
                     this.ryanEntity.getLookControl().setLookAt(ryanEntity.getTarget());
                 }
 
                 DetonateProjectile projectileSpell = new DetonateProjectile(entity.level(), resolver);
-                projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 1.0f, 0.8f);
-                projectileSpell.setPos(pos);
+                BossFlight.shoot(projectileSpell, RyanEntity.this, 1.0f);
 
                 if (!spell.isEmpty()) {
                     BossSpells.applyStyle(projectileSpell, spell);
@@ -962,11 +890,11 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.ryanEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 2;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.ryanEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(RyanEntity.this);
         }
 
         public void start() {
@@ -975,14 +903,11 @@ public class RyanEntity extends Monster implements RangedAttackMob {
             attackDelay = 15;
             ticksUntilNextAttack = 15;
 
-            LivingEntity $$0 = this.ryanEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.ryanEntity.moveControl.setWantedPosition($$1.x + RyanEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + RyanEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(2, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.ryanEntity.setCasting(false);
             this.ryanEntity.setAggressive(false);
@@ -1014,7 +939,7 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.ryanEntity.getTarget();
             if (livingentity != null) {
-                if(true) {
+                if (BossFlight.visible(RyanEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.ryanEntity.getLookControl().setLookAt(livingentity);
 
@@ -1051,9 +976,6 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         private final double speedModifier;
         private final float attackRadiusSqr;
         private int seeTime;
-        private boolean strafingClockwise;
-        private boolean strafingBackwards;
-        private int strafingTime = -1;
         boolean hasAnimated;
         int animatedTicks;
         int delayTicks;
@@ -1090,11 +1012,11 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.RyanEntity.getTarget() != null;
+            return this.canUse.get() && flight().domainReady(RyanDomainSpell);
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.RyanEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && flight().domainReady(RyanDomainSpell);
         }
 
         public void start() {
@@ -1103,14 +1025,12 @@ public class RyanEntity extends Monster implements RangedAttackMob {
             attackDelay = 13;
             ticksUntilNextAttack = 7;
 
-            LivingEntity $$0 = this.RyanEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.RyanEntity.moveControl.setWantedPosition($$1.x + RyanEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + RyanEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            this.seeTime = 0;
+            flight().beginCast(true, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.RyanEntity.setUsingDomain(false);
             this.RyanEntity.setAggressive(false);
@@ -1142,57 +1062,9 @@ public class RyanEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.RyanEntity.getTarget();
             if (livingentity != null) {
-                double d0 = this.RyanEntity.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
-                boolean canSeeEnemy = this.RyanEntity.getSensing().hasLineOfSight(livingentity);
-                if (canSeeEnemy != this.seeTime > 0) {
-                    this.seeTime = 0;
-                }
-
-                if (canSeeEnemy) {
-                    ++this.seeTime;
-                } else {
-                    --this.seeTime;
-                }
-
-                boolean targetInDomain = adamsmods.adamsarsplus.util.BossDomainRange.containsTarget(
-                        this.RyanEntity, livingentity, RyanDomainSpell);
-                if (targetInDomain && this.seeTime >= 20) {
-                    this.RyanEntity.getNavigation().stop();
-                    ++this.strafingTime;
-                } else {
-                    this.RyanEntity.getNavigation().moveTo(livingentity, this.speedModifier);
-                    this.strafingTime = -1;
-                }
-
-                if (this.strafingTime >= 10) {
-                    if ((double)this.RyanEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingClockwise = !this.strafingClockwise;
-                    }
-
-                    if ((double)this.RyanEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingBackwards = !this.strafingBackwards;
-                    }
-
-                    this.strafingTime = 0;
-                }
-
-                if (this.strafingTime > -1) {
-                    if (d0 > (double)(this.attackRadiusSqr * 0.75F)) {
-                        this.strafingBackwards = false;
-                    } else if (d0 < (double)(this.attackRadiusSqr * 0.25F)) {
-                        this.strafingBackwards = true;
-                    }
-
-                    this.RyanEntity.getMoveControl().strafe(this.strafingBackwards ? -0.5F : 0.5F, this.strafingClockwise ? 0.5F : -0.5F);
-                    this.RyanEntity.lookAt(livingentity, 30.0F, 30.0F);
-                } else {
-                    this.RyanEntity.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
-                }
-
-                if (!targetInDomain) this.hasAnimated = false;
-                if (targetInDomain && this.seeTime >= 20 && !this.hasAnimated) {
-                    this.hasAnimated = true;
-                }
+                // Flight planning owns movement. Keep the original sight windup.
+                this.seeTime++;
+                this.hasAnimated = this.seeTime >= 20;
 
                 if (this.hasAnimated) {
                     shouldCountTillNextAttack = true;

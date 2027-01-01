@@ -36,7 +36,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.MoveControl;
+import adamsmods.adamsarsplus.util.BossCombatRules.Style;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -87,7 +87,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
         super(pEntityType, pLevel);
 
         this.bossEvent = (ServerBossEvent)(new ServerBossEvent(this.getDisplayName(), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
-        this.moveControl = new BossMoveControl(this);
+        this.moveControl = new BossFlight(this, Style.NICK, this::chooseSpell);
     }
 
     public NickEntity(Level pLevel){
@@ -137,7 +137,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
         }
         if(leapCooldown > 0) {
             leapCooldown--;
-        } else if(this.getTarget() != null && this.getTarget().position().distanceToSqr(this.position()) > 30D){
+        } else if(!level().isClientSide() && BossFlight.visible(this) && distanceToSqr(getTarget()) > 100 && !guarding() && !flight().casting()){
             performSpellSelf(this, nickLeapSpell, nickColor);
             leapCooldown = random.nextInt(200) + 200;
         }
@@ -292,11 +292,61 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
     }
 
+    private int guardUntil;
+    private Vec3 guardDirection = Vec3.ZERO;
+    boolean guarding() { return tickCount < guardUntil; }
+
+    private final class StoneGuard extends Goal {
+        private int ready;
+
+        StoneGuard() { setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK)); }
+
+        @Override public boolean canUse() {
+            if (tickCount < ready || attackBBCooldown > 0 || !flight().freeToReact()
+                    || !BossFlight.visible(NickEntity.this)) return false;
+            return BossFlight.danger(NickEntity.this, 10)
+                    || distanceToSqr(getTarget()) < 25 && (getTarget().swinging || hurtTime > 0);
+        }
+
+        @Override public void start() {
+            ready = tickCount + 120;
+            guardUntil = tickCount + 24;
+            guardDirection = getTarget().position().subtract(position()).multiply(1, 0, 1).normalize();
+            getNavigation().stop();
+            setDeltaMovement(Vec3.ZERO);
+            playSound(SoundEvents.STONE_PLACE, 1.5f, .65f);
+        }
+
+        @Override public boolean requiresUpdateEveryTick() { return true; }
+        @Override public boolean canContinueToUse() { return guarding(); }
+        @Override public void stop() { guardUntil = 0; }
+        @Override public void tick() {
+            Vec3 face = getEyePosition().add(guardDirection.scale(2));
+            getLookControl().setLookAt(face.x, face.y, face.z);
+            setYRot((float)Math.toDegrees(Math.atan2(-guardDirection.x, guardDirection.z)));
+            yBodyRot = getYRot();
+            if (tickCount % 3 == 0 && level() instanceof net.minecraft.server.level.ServerLevel server) {
+                Vec3 point = position().add(guardDirection.scale(.8));
+                server.sendParticles(new net.minecraft.core.particles.BlockParticleOption(
+                        net.minecraft.core.particles.ParticleTypes.BLOCK,
+                        net.minecraft.world.level.block.Blocks.STONE.defaultBlockState()),
+                        point.x, getY()+1, point.z, 10, .35, .55, .35, .01);
+            }
+        }
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (source.is(DamageTypes.LAVA) || source.is(DamageTypes.FALL))
             return false;
 
+        if (guarding() && source.getSourcePosition() != null && source.getDirectEntity() != null
+                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_SHIELD)
+                && adamsmods.adamsarsplus.util.BossCombatRules.frontal(guardDirection,
+                        source.getSourcePosition().subtract(position()))) {
+            amount *= .35f;
+            playSound(SoundEvents.SHIELD_BLOCK, 1, .7f);
+        }
         return super.hurt(source, amount);
     }
 
@@ -325,11 +375,12 @@ public class NickEntity extends Monster implements RangedAttackMob {
     protected void registerGoals(){
         this.goalSelector.addGoal(0, new FloatGoal(this));
 
+        this.goalSelector.addGoal(1, new StoneGuard());
         this.goalSelector.addGoal(1, new NickAttackGoalBB(this, 1.5D, true, () -> attackBBCooldown != 0));
 
         this.goalSelector.addGoal(2, new NickDomainGoal(this, 1.0D, 20f, () -> domainCooldown <= 0, 0, 24));
         this.goalSelector.addGoal(2, new NickCastingGoalA<>(this, 1.3D, 20f, () -> castCooldown <= 0, 0, 12));
-        this.goalSelector.addGoal(3, new NickAttackGoalC(this, 1.0D, true, () -> attackCCooldown <= 0));
+        this.goalSelector.addGoal(3, new NickAttackGoalC(this, 1.0D, true, () -> attackCCooldown <= 0 && !(flight().previousSpell() == 0 && attackBACooldown <= 0)));
         this.goalSelector.addGoal(3, new NickAttackGoalBA(this, 1.0D, true, () -> attackBACooldown <= 0));
         this.goalSelector.addGoal(4, new NickAttackGoalA(this, 1.2D, true, () -> true));
 
@@ -395,33 +446,12 @@ public class NickEntity extends Monster implements RangedAttackMob {
     }
 
     // Goals and Movement
-    class BossMoveControl extends MoveControl {
-        public BossMoveControl(NickEntity pNick) {
-            super(pNick);
-        }
+    private BossFlight flight() {
+        return (BossFlight) getMoveControl();
+    }
 
-        public void tick() {
-            if (this.operation == Operation.MOVE_TO) {
-                Vec3 $$0 = new Vec3(this.wantedX - NickEntity.this.getX(), this.wantedY - NickEntity.this.getY(), this.wantedZ - NickEntity.this.getZ());
-                double $$1 = $$0.length();
-                if ($$1 < NickEntity.this.getBoundingBox().getSize()) {
-                    this.operation = Operation.WAIT;
-                    NickEntity.this.setDeltaMovement(NickEntity.this.getDeltaMovement().scale((double)0.5F));
-                } else {
-                    NickEntity.this.setDeltaMovement(NickEntity.this.getDeltaMovement().add($$0.scale(this.speedModifier * 0.05 / $$1)));
-                    if (NickEntity.this.getTarget() == null) {
-                        Vec3 $$2 = NickEntity.this.getDeltaMovement();
-                        NickEntity.this.setYRot(-((float) Mth.atan2($$2.x, $$2.z)) * (180F / (float)Math.PI));
-                        NickEntity.this.yBodyRot = NickEntity.this.getYRot();
-                    } else {
-                        double $$3 = NickEntity.this.getTarget().getX() - NickEntity.this.getX();
-                        double $$4 = NickEntity.this.getTarget().getZ() - NickEntity.this.getZ();
-                        NickEntity.this.setYRot(-((float)Mth.atan2($$3, $$4)) * (180F / (float)Math.PI));
-                        NickEntity.this.yBodyRot = NickEntity.this.getYRot();
-                    }
-                }
-            }
-        }
+    private int chooseSpell() {
+        return flight().choose(castCooldown);
     }
 
     class NickEntityRandomMoveGoal extends Goal {
@@ -430,7 +460,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return !NickEntity.this.getMoveControl().hasWanted() && NickEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
+            return NickEntity.this.getTarget() == null && !NickEntity.this.getMoveControl().hasWanted() && NickEntity.this.random.nextInt(reducedTickDelay(7)) == 0;
         }
 
         public boolean canContinueToUse() {
@@ -488,6 +518,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -525,6 +556,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -595,6 +627,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttackingA(false);
@@ -657,6 +690,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -694,6 +728,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -762,6 +797,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttackingBA(false);
@@ -824,6 +860,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -861,6 +898,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -932,6 +970,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttackingBB(false);
@@ -995,6 +1034,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
         public void start() {
             this.swinging = false;
+            flight().melee(true);
             this.attackTicks = 0;
             this.attackTarget = null;
             this.done = false;
@@ -1033,6 +1073,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
                     return;
                 }
                 this.swinging = true;
+                flight().committed(true);
                 this.attackTarget = pEnemy;
                 this.attackTicks = 0;
             }
@@ -1109,6 +1150,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
 
         public void stop() {
             this.swinging = false;
+            flight().melee(false);
             this.attackTicks = 0;
             this.attackTarget = null;
             entity.setAttackingC(false);
@@ -1171,7 +1213,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
             EntitySpellResolver resolver = new EntitySpellResolver(new SpellContext(entity.level(), spell, entity, new LivingCaster(entity)).withColors(color));
             EntityProjectileSpell projectileSpell = new EntityProjectileSpell(entity.level(), resolver);
 
-            projectileSpell.shoot(entity, entity.getXRot(), entity.getYHeadRot(), 0.0F, 1.0f, 0.8f);
+            BossFlight.shoot(projectileSpell, NickEntity.this, 1.0f);
 
             if (!spell.isEmpty()) {
                 BossSpells.applyStyle(projectileSpell, spell);
@@ -1183,11 +1225,11 @@ public class NickEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.NickEntity.getTarget() != null;
+            return this.canUse.get() && chooseSpell() == 0;
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.NickEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && BossFlight.visible(NickEntity.this);
         }
 
         public void start() {
@@ -1196,14 +1238,11 @@ public class NickEntity extends Monster implements RangedAttackMob {
             attackDelay = 12;
             ticksUntilNextAttack = 12;
 
-            LivingEntity $$0 = this.NickEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.NickEntity.moveControl.setWantedPosition($$1.x + NickEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + NickEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            flight().beginSpell(0, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.NickEntity.setAttackingA(false);
             this.NickEntity.setAggressive(false);
@@ -1235,7 +1274,7 @@ public class NickEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.NickEntity.getTarget();
             if (livingentity != null) {
-                if(true){
+                if (BossFlight.visible(NickEntity.this)) {
                     shouldCountTillNextAttack = true;
                     this.NickEntity.getLookControl().setLookAt(livingentity);
 
@@ -1271,9 +1310,6 @@ public class NickEntity extends Monster implements RangedAttackMob {
         private final double speedModifier;
         private final float attackRadiusSqr;
         private int seeTime;
-        private boolean strafingClockwise;
-        private boolean strafingBackwards;
-        private int strafingTime = -1;
         boolean hasAnimated;
         int animatedTicks;
         int delayTicks;
@@ -1310,11 +1346,11 @@ public class NickEntity extends Monster implements RangedAttackMob {
         }
 
         public boolean canUse() {
-            return (Boolean)this.canUse.get() && this.NickEntity.getTarget() != null;
+            return this.canUse.get() && flight().domainReady(NickDomainSpell);
         }
 
         public boolean canContinueToUse() {
-            return (this.canUse() || !this.NickEntity.getNavigation().isDone()) && !this.done;
+            return !this.done && this.canUse.get() && flight().domainReady(NickDomainSpell);
         }
 
         public void start() {
@@ -1323,14 +1359,12 @@ public class NickEntity extends Monster implements RangedAttackMob {
             attackDelay = 24;
             ticksUntilNextAttack = 24;
 
-            LivingEntity $$0 = this.NickEntity.getTarget();
-            if ($$0 != null) {
-                Vec3 $$1 = $$0.getEyePosition();
-                this.NickEntity.moveControl.setWantedPosition($$1.x + NickEntity.this.random.nextInt(15) - 7, $$1.y + 3, $$1.z + NickEntity.this.random.nextInt(15) - 7, (double)this.speedModifier);
-            }
+            this.seeTime = 0;
+            flight().beginCast(true, this.speedModifier);
         }
 
         public void stop() {
+            flight().endCast(this.done);
             super.stop();
             this.NickEntity.setUsingDomain(false);
             this.NickEntity.setAggressive(false);
@@ -1362,57 +1396,9 @@ public class NickEntity extends Monster implements RangedAttackMob {
         public void tick() {
             LivingEntity livingentity = this.NickEntity.getTarget();
             if (livingentity != null) {
-                double d0 = this.NickEntity.distanceToSqr(livingentity.getX(), livingentity.getY(), livingentity.getZ());
-                boolean canSeeEnemy = this.NickEntity.getSensing().hasLineOfSight(livingentity);
-                if (canSeeEnemy != this.seeTime > 0) {
-                    this.seeTime = 0;
-                }
-
-                if (canSeeEnemy) {
-                    ++this.seeTime;
-                } else {
-                    --this.seeTime;
-                }
-
-                boolean targetInDomain = adamsmods.adamsarsplus.util.BossDomainRange.containsTarget(
-                        this.NickEntity, livingentity, NickDomainSpell);
-                if (targetInDomain && this.seeTime >= 20) {
-                    this.NickEntity.getNavigation().stop();
-                    ++this.strafingTime;
-                } else {
-                    this.NickEntity.getNavigation().moveTo(livingentity, this.speedModifier);
-                    this.strafingTime = -1;
-                }
-
-                if (this.strafingTime >= 10) {
-                    if ((double)this.NickEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingClockwise = !this.strafingClockwise;
-                    }
-
-                    if ((double)this.NickEntity.getRandom().nextFloat() < 0.3) {
-                        this.strafingBackwards = !this.strafingBackwards;
-                    }
-
-                    this.strafingTime = 0;
-                }
-
-                if (this.strafingTime > -1) {
-                    if (d0 > (double)(this.attackRadiusSqr * 0.75F)) {
-                        this.strafingBackwards = false;
-                    } else if (d0 < (double)(this.attackRadiusSqr * 0.25F)) {
-                        this.strafingBackwards = true;
-                    }
-
-                    this.NickEntity.getMoveControl().strafe(this.strafingBackwards ? -0.5F : 0.5F, this.strafingClockwise ? 0.5F : -0.5F);
-                    this.NickEntity.lookAt(livingentity, 30.0F, 30.0F);
-                } else {
-                    this.NickEntity.getLookControl().setLookAt(livingentity, 30.0F, 30.0F);
-                }
-
-                if (!targetInDomain) this.hasAnimated = false;
-                if (targetInDomain && this.seeTime >= 20 && !this.hasAnimated) {
-                    this.hasAnimated = true;
-                }
+                // Flight planning owns movement. Keep the original sight windup.
+                this.seeTime++;
+                this.hasAnimated = this.seeTime >= 20;
 
                 if (this.hasAnimated) {
                     shouldCountTillNextAttack = true;
