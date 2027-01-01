@@ -127,7 +127,7 @@ public class ArsProviders {
             recipes.add(get(EffectIceburst.INSTANCE).withItem(FROST_SOUL.get(),3).withItem(ItemsRegistry.WATER_ESSENCE,2).withItem(BLUE_ICE));
             recipes.add(get(EffectRaiseEarth.INSTANCE).withItem(EARTH_SOUL.get(),3).withItem(ItemsRegistry.EARTH_ESSENCE,2).withItem(ANVIL));
             recipes.add(get(EffectDivineSmite.INSTANCE).withItem(LIGHTNING_SOUL.get(),3).withItem(AIR_ESSENCE,2).withItem(LIGHTNING_ROD));
-            recipes.add(get(EffectCursedSpiritManipulation.INSTANCE).withItem(BlockRegistry.MOB_JAR.get().asItem()).withItem(ItemsRegistry.CONJURATION_ESSENCE, 2).withItem(ENDER_PEARL).withItem(HERO_SOUL.get()));
+            recipes.add(get(EffectCursedSpiritManipulation.INSTANCE).withItem(BlockRegistry.MOB_JAR.get().asItem()).withItem(ItemsRegistry.CONJURATION_ESSENCE, 2).withItem(ENDER_PEARL).withItem(HERO_SOUL.get()).withItem(ADVANCED_CLOCKWORK.get()));
             recipes.add(get(EffectMeteorSwarm.INSTANCE).withItem(HERO_SOUL.get(),3).withItem(ItemsRegistry.CONJURATION_ESSENCE,2).withItem(FIRE_CHARGE));
 
             recipes.add(get(EffectBlueFlame.INSTANCE).withItem(FLAME_SOUL.get(),3).withItem(SOUL_CAMPFIRE).withItem(LAVA_BUCKET).withItem(SOUL_LANTERN));

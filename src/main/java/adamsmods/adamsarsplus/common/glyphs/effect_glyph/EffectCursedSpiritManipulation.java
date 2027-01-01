@@ -65,7 +65,7 @@ public final class EffectCursedSpiritManipulation extends AbstractEffect {
 
     @Override public int getDefaultManaCost() { return 150; }
     @Override public SpellTier defaultTier() { return SpellTier.THREE; }
-    @Override protected Set<SpellSchool> getSchools() { return setOf(SpellSchools.CONJURATION); }
+    @Override protected Set<SpellSchool> getSchools() { return setOf(SpellSchools.CONJURATION, SpellSchools.MANIPULATION); }
     @Override public Set<AbstractAugment> getCompatibleAugments() {
         return augmentSetOf(AugmentAmplify.INSTANCE, AugmentSplit.INSTANCE, AugmentExtract.INSTANCE, AugmentAOE.INSTANCE, AugmentPierce.INSTANCE);
     }

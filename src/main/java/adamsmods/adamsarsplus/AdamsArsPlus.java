@@ -31,7 +31,7 @@ public class AdamsArsPlus {
     public AdamsArsPlus(IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.STARTUP, ConfigHandler.STARTUP_SPEC);
         modContainer.registerConfig(ModConfig.Type.COMMON, ConfigHandler.COMMON_SPEC);
-        modContainer.registerConfig(ModConfig.Type.SERVER, ConfigHandler.BOOK_SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER, ConfigHandler.SERVER_SPEC);
         modContainer.registerConfig(ModConfig.Type.CLIENT, ConfigHandler.CLIENT_SPEC);
 
         adamsmods.adamsarsplus.common.particle.ModDomainTimelines.REGISTER.register(modEventBus);

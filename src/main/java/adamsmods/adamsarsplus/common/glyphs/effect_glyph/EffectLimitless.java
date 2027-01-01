@@ -1,5 +1,7 @@
 package adamsmods.adamsarsplus.common.glyphs.effect_glyph;
 
+import adamsmods.adamsarsplus.ConfigHandler;
+
 import adamsmods.adamsarsplus.AdamsArsPlus;
 import com.hollingsworth.arsnouveau.api.spell.*;
 import com.hollingsworth.arsnouveau.api.util.BlockUtil;
@@ -277,7 +279,8 @@ public class EffectLimitless extends AbstractEffect implements IDamageEffect {
         }
         double length = velocity.length();
         if (!Double.isFinite(length)) return Vec3.ZERO;
-        return length > limit ? velocity.scale(limit / length) : velocity;
+        return ConfigHandler.LIMITLESS_SAFEGUARD.get() && length > limit
+                ? velocity.scale(limit / length) : velocity;
     }
 
     private void applyFreezeOrScale(Entity entity, double amp) {

@@ -41,7 +41,7 @@ public class ExpandedSpellBook extends SpellBook {
     }
 
     public int glyphSlots() {
-        return ConfigHandler.BOOK_SPEC.isLoaded() ? slots.get() : slots.getDefault();
+        return ConfigHandler.SERVER_SPEC.isLoaded() ? slots.get() : slots.getDefault();
     }
 
     @Override

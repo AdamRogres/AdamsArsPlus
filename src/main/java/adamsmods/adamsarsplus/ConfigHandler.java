@@ -8,7 +8,8 @@ import java.util.List;
 
 public class ConfigHandler {
 
-    public static final ModConfigSpec BOOK_SPEC;
+    public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec.BooleanValue LIMITLESS_SAFEGUARD;
     public static final ModConfigSpec.IntValue KING_SLOTS, EMPEROR_SLOTS, GOD_SLOTS;
 
     static {
@@ -18,7 +19,12 @@ public class ConfigHandler {
         EMPEROR_SLOTS = builder.defineInRange("emperorGlyphSlots", 20, 10, 64);
         GOD_SLOTS = builder.defineInRange("godGlyphSlots", 25, 10, 64);
         builder.pop();
-        BOOK_SPEC = builder.build();
+        builder.push("limitless");
+        LIMITLESS_SAFEGUARD = builder.comment("Limit Limitless velocity to 8 blocks per tick and arrow damage to 100.",
+                "Set false to allow railguns. Extreme projectile speeds can cause server lag.")
+                .define("enableRailgunSafeguard", true);
+        builder.pop();
+        SERVER_SPEC = builder.build();
     }
 
     public static class Common {

@@ -11,6 +11,7 @@
     "MixinEffectLeap",
     "MixinEnderpearlItem",
     "MixinEntity",
+    "MixinEyeOfEnder",
     "MixinLivingEntity",
     "MixinRitualMobCapture",
     "MixinWarpScroll"

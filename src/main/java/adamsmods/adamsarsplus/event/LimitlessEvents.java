@@ -1,6 +1,7 @@
 package adamsmods.adamsarsplus.event;
 
 import adamsmods.adamsarsplus.AdamsArsPlus;
+import adamsmods.adamsarsplus.ConfigHandler;
 import adamsmods.adamsarsplus.util.DomainDamage;
 import adamsmods.adamsarsplus.util.LimitlessRules;
 import com.hollingsworth.arsnouveau.api.event.SpellDamageEvent;
@@ -31,7 +32,8 @@ public final class LimitlessEvents {
 
     private static boolean cappedArrow(net.minecraft.world.damagesource.DamageSource source) {
         return source.getDirectEntity() instanceof AbstractArrow arrow
-                && arrow.getPersistentData().getBoolean(ACCELERATED_ARROW);
+                && arrow.getPersistentData().getBoolean(ACCELERATED_ARROW)
+                && ConfigHandler.LIMITLESS_SAFEGUARD.get();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
