@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "X+X",
+    "+S+",
+    "X+X"
+  ],
+  "key": {
+    "X": {
+      "item": "adamsarsplus:mana_diamond"
+    },
+    "+": {
+      "item": "adamsarsplus:mage_cloth"
+    },
+    "S": {
+      "item": "adamsarsplus:elemental_soul"
+    }
+  },
+  "result": {
+    "id": "adamsarsplus:royal_binding",
+    "count": 1
+  }
+}

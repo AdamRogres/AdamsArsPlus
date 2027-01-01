@@ -2,6 +2,7 @@ package adamsmods.adamsarsplus.registry;
 
 import adamsmods.adamsarsplus.common.components.ModDataComponents;
 import adamsmods.adamsarsplus.recipe.AArmorRecipe;
+import adamsmods.adamsarsplus.recipe.BoundBookRecipe;
 import com.hollingsworth.arsnouveau.setup.registry.CreativeTabRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
@@ -62,6 +63,8 @@ public class ModRegistry {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> PLUS_TAB;
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BoundBookRecipe>> BOUND_BOOK =
+            SERIALIZERS.register("bound_book", BoundBookRecipe.Serializer::new);
     public static final DeferredHolder<RecipeType<?>, RecipeType<AArmorRecipe>> A_ARMOR_UP;
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AArmorRecipe>> A_ARMOR_UP_SERIALIZER;
 

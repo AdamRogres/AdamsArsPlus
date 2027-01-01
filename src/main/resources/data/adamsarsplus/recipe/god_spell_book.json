@@ -1,16 +1,21 @@
 {
-  "type": "ars_nouveau:book_upgrade",
+  "type": "adamsarsplus:bound_book",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "adamsarsplus:emperor_spell_book"
-    },
-    {
-      "item": "adamsarsplus:void_soul"
-    }
+  "pattern": [
+    "BBB",
+    "BSB",
+    "BBB"
   ],
+  "key": {
+    "B": {
+      "item": "adamsarsplus:divine_binding"
+    },
+    "S": {
+      "item": "adamsarsplus:emperor_spell_book"
+    }
+  },
   "result": {
-    "count": 1,
-    "id": "adamsarsplus:god_spell_book"
+    "id": "adamsarsplus:god_spell_book",
+    "count": 1
   }
 }

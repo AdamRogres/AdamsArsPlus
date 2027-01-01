@@ -21,6 +21,9 @@ public class ModItems {
     public static final DeferredHolder<Item, ModItem> DEBUG_ICON;
 
     public static final DeferredHolder<Item, ModItem> MANA_DIAMOND;
+    public static final DeferredHolder<Item, ModItem> ROYAL_BINDING;
+    public static final DeferredHolder<Item, ModItem> IMPERIAL_BINDING;
+    public static final DeferredHolder<Item, ModItem> DIVINE_BINDING;
     public static final DeferredHolder<Item, ModItem> MAGE_CLOTH;
     public static final DeferredHolder<Item, ModItem> ADVANCED_CLOCKWORK;
 
@@ -111,6 +114,9 @@ public class ModItems {
     static {
         // Regular Items
         MANA_DIAMOND        = ITEMS.register("mana_diamond",    () -> new RegularItems(new Item.Properties().stacksTo(64).fireResistant(), true));
+        ROYAL_BINDING = ITEMS.register("royal_binding", () -> new RegularItems(new Item.Properties().fireResistant()));
+        IMPERIAL_BINDING = ITEMS.register("imperial_binding", () -> new RegularItems(new Item.Properties().fireResistant()));
+        DIVINE_BINDING = ITEMS.register("divine_binding", () -> new RegularItems(new Item.Properties().fireResistant()));
         MAGE_CLOTH          = ITEMS.register("mage_cloth",      () -> new RegularItems(new Item.Properties().stacksTo(64).fireResistant(), false));
         ADVANCED_CLOCKWORK  = ITEMS.register("advanced_clockwork", () -> new RegularItems(new Item.Properties().stacksTo(64).fireResistant(), false));
 

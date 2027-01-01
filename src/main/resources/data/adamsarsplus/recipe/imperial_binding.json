@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "X+X",
+    "+S+",
+    "X+X"
+  ],
+  "key": {
+    "X": {
+      "item": "adamsarsplus:royal_binding"
+    },
+    "+": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "S": {
+      "item": "adamsarsplus:true_elemental_soul"
+    }
+  },
+  "result": {
+    "id": "adamsarsplus:imperial_binding",
+    "count": 1
+  }
+}

@@ -80,6 +80,9 @@ public class AdamLangProvider extends LanguageProvider {
         add("itemGroup.adamsarsplus", "Ars Plus");
         add("item.adamsarsplus.debug", "Ars Plus");
         add("item.adamsarsplus.mana_diamond", "Mana Diamond");
+        add("item.adamsarsplus.royal_binding", "Royal Binding");
+        add("item.adamsarsplus.imperial_binding", "Imperial Binding");
+        add("item.adamsarsplus.divine_binding", "Divine Binding");
         add("item.adamsarsplus.mage_cloth", "Mage Cloth");
         add("item.adamsarsplus.flame_soul", "Flame Soul");
         add("item.adamsarsplus.frost_soul", "Frost Soul");
