@@ -4,6 +4,18 @@ import adamsmods.adamsarsplus.network.RestrictionMove.Action;
 import net.minecraft.world.phys.Vec3;
 
 public final class RestrictionRules {
+    public static float fallMultiplier(int sacrificed) {
+        return (1000 - Math.clamp(sacrificed, 0, 1000)) / 1000f;
+    }
+
+    public static boolean canCast(int sacrificed, int cost, long now, long ready) {
+        return sacrificed >= 1200 && cost <= sacrificed / 2 && now >= ready;
+    }
+
+    public static long cooldown(int cost) {
+        return (Math.max(0, cost) * 20L + 49) / 50;
+    }
+
     public static double gravityModifier(long elapsedTicks) {
         return elapsedTicks >= 0 && elapsedTicks < 20 ? -.5 : 0;
     }

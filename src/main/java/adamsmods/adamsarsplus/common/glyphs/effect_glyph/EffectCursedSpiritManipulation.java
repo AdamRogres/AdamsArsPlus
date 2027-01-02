@@ -43,8 +43,10 @@ public final class EffectCursedSpiritManipulation extends AbstractEffect {
             CursedSpirits.recall(player);
             return;
         }
+        boolean search = hit.getType() == HitResult.Type.BLOCK && stats.hasBuff(AugmentRandomize.INSTANCE);
+        boolean extract = stats.hasBuff(AugmentExtract.INSTANCE);
         int slot = -1;
-        if (stats.hasBuff(AugmentExtract.INSTANCE)) {
+        if (extract && !search) {
             // Equipment bonuses must never move a player's chosen storage slot.
             int column = stats.getBuffCount(AugmentAOE.INSTANCE) + 2 * stats.getBuffCount(AugmentAOETwo.INSTANCE)
                     + 4 * stats.getBuffCount(AugmentAOEThree.INSTANCE) - stats.getBuffCount(AugmentLesserAOE.INSTANCE);
@@ -59,7 +61,8 @@ public final class EffectCursedSpiritManipulation extends AbstractEffect {
         if (hit instanceof EntityHitResult entity) {
             CursedSpirits.capture(player, entity.getEntity(), slot, SpiritRules.threshold(base.get(), step.get(), cap.get(), amp));
         } else if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
-            CursedSpirits.deploy(player, level, block, slot, amp, stats.getBuffCount(AugmentSplit.INSTANCE));
+            CursedSpirits.deploy(player, level, block, slot, amp, stats.getBuffCount(AugmentSplit.INSTANCE),
+                    search, extract);
         }
     }
 
@@ -67,20 +70,22 @@ public final class EffectCursedSpiritManipulation extends AbstractEffect {
     @Override public SpellTier defaultTier() { return SpellTier.THREE; }
     @Override protected Set<SpellSchool> getSchools() { return setOf(SpellSchools.CONJURATION, SpellSchools.MANIPULATION); }
     @Override public Set<AbstractAugment> getCompatibleAugments() {
-        return augmentSetOf(AugmentAmplify.INSTANCE, AugmentSplit.INSTANCE, AugmentExtract.INSTANCE, AugmentAOE.INSTANCE, AugmentPierce.INSTANCE);
+        return augmentSetOf(AugmentAmplify.INSTANCE, AugmentSplit.INSTANCE, AugmentRandomize.INSTANCE, AugmentExtract.INSTANCE, AugmentAOE.INSTANCE, AugmentPierce.INSTANCE);
     }
     @Override public void addDefaultAugmentLimits(Map<ResourceLocation, Integer> limits) {
+        limits.put(AugmentRandomize.INSTANCE.getRegistryName(), 1);
         limits.put(AugmentExtract.INSTANCE.getRegistryName(), 1);
         limits.put(AugmentAOE.INSTANCE.getRegistryName(), 8);
         limits.put(AugmentPierce.INSTANCE.getRegistryName(), 2);
     }
     @Override public String getBookDescription() {
-        return "Capture a weakened creature in an empty Containment Jar. Cast on a block with a filled jar in hand to deploy an ally and recover the empty jar. Cast on yourself to recall spirits, using one empty jar each. Spirits keep their health and die permanently.";
+        return "Capture a creature in an empty Containment Jar. Each point of Spell Power lets you capture it with 1 more HP. Cast on a block with a filled jar in hand to deploy an ally and recover the empty jar. Cast on yourself to recall spirits, using one empty jar each. Spirits keep their health and die permanently.";
     }
     @Override public void addAugmentDescriptions(Map<AbstractAugment, String> map) {
         super.addAugmentDescriptions(map);
         map.put(AugmentAmplify.INSTANCE, "Raises the capture threshold. Deployed spirits gain half an armor point per Amplify and one Strength level per four, rounded up.");
         map.put(AugmentSplit.INSTANCE, "Deploy one additional copy per Split for (maximum health / 4) squared mana each. Self dismisses copies without jars.");
+        map.put(AugmentRandomize.INSTANCE, "Deploy the first usable filled jar in inventory order. With Extract, search the Ender Chest instead, ignoring AoE and Pierce.");
         map.put(AugmentExtract.INSTANCE, "Use a specific Ender Chest slot for capture or deployment, starting at the top left.");
         map.put(AugmentAOE.INSTANCE, "With Extract, move one column right per AoE, up to column nine.");
         map.put(AugmentPierce.INSTANCE, "With Extract, move one row down per Pierce, up to row three.");

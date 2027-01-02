@@ -6,6 +6,7 @@ import com.hollingsworth.arsnouveau.common.items.data.MobJarData;
 import com.hollingsworth.arsnouveau.common.ritual.RitualMobCapture;
 import com.hollingsworth.arsnouveau.setup.registry.DataComponentRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
+import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -135,8 +136,11 @@ public final class CursedSpirits extends SavedData {
             message(player, "invalid");
             return;
         }
-        if (mob.getHealth() * 100.0 > mob.getMaxHealth() * (double) percent) {
-            message(player, "health", percent);
+        var power = player.getAttribute(PerkAttributes.SPELL_DAMAGE_BONUS);
+        double limit = SpiritRules.captureLimit(mob.getMaxHealth(), percent, power == null ? 0 : power.getValue());
+        if (mob.getHealth() > limit) {
+            message(player, "health", java.math.BigDecimal.valueOf(limit)
+                    .setScale(2, java.math.RoundingMode.DOWN).stripTrailingZeros().toPlainString());
             return;
         }
         Jar jar = find(player, slot, false);
@@ -169,35 +173,50 @@ public final class CursedSpirits extends SavedData {
         jar.replace(player, result);
     }
 
-    public static void deploy(ServerPlayer player, ServerLevel level, BlockHitResult hit, int slot, int amp, int split) {
-        Jar jar = find(player, slot, true);
-        if (jar == null) {
-            message(player, "filled");
-            return;
-        }
-        CompoundTag tag = jar.contents().entityTag().orElseThrow().copy();
-        if (tag.contains("Passengers") || tag.getCompound("NeoForgeData").contains(MARK)) {
-            message(player, "invalid");
-            return;
-        }
+    public static void deploy(ServerPlayer player, ServerLevel level, BlockHitResult hit, int slot, int amp,
+                              int split, boolean search, boolean extract) {
         BlockPos pos = hit.getBlockPos().relative(hit.getDirection());
         if (!level.isInWorldBounds(pos) || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)) {
             message(player, "space");
             return;
         }
-        Entity entity = EntityType.loadEntityRecursive(tag, level, e -> e);
-        if (!(entity instanceof Mob mob) || !mob.isAlive() || !RITUAL.canJar(mob)) {
-            message(player, "invalid");
+        if (!search) {
+            Jar jar = find(player, slot, true);
+            messageIfFailed(player, jar == null ? "filled" : release(player, level, pos, jar, slot, amp, split));
             return;
         }
+        Container storage = extract ? player.getEnderChestInventory() : player.getInventory();
+        int size = extract ? storage.getContainerSize() : player.getInventory().items.size();
+        String failure = "filled";
+        for (int i = 0; i <= size; i++) {
+            int index = SpiritRules.searchSlot(i, size, extract ? -1 : Inventory.SLOT_OFFHAND);
+            if (index < 0) break;
+            Jar jar = new Jar(storage, index);
+            if (!jar.matches(true)) continue;
+            String error = release(player, level, pos, jar, extract ? index : -1, amp, split);
+            if (error == null) return;
+            if (!failure.equals("space")) failure = error;
+        }
+        message(player, failure);
+    }
+
+    private static void messageIfFailed(ServerPlayer player, String failure) {
+        if (failure != null) message(player, failure);
+    }
+
+    // A failed candidate leaves the jar and Split queue untouched. Only report after the scan.
+    private static String release(ServerPlayer player, ServerLevel level, BlockPos pos, Jar jar,
+                                  int slot, int amp, int split) {
+        CompoundTag tag = jar.contents().entityTag().orElseThrow().copy();
+        if (tag.contains("Passengers") || tag.getCompound("NeoForgeData").contains(MARK)
+                || tag.hasUUID("UUID") && level.getEntity(tag.getUUID("UUID")) != null) return "invalid";
+        Entity entity = EntityType.loadEntityRecursive(tag, level, e -> e);
+        if (!(entity instanceof Mob mob) || !mob.isAlive() || !RITUAL.canJar(mob)) return "invalid";
         mob.moveTo(pos.getX()+.5, pos.getY(), pos.getZ()+.5, player.getYRot(), 0);
         mob.setDeltaMovement(Vec3.ZERO);
         mob.fallDistance = 0;
         if (!level.getWorldBorder().isWithinBounds(mob.getBoundingBox())
-                || !level.noCollision(mob, mob.getBoundingBox())) {
-            message(player, "space");
-            return;
-        }
+                || !level.noCollision(mob, mob.getBoundingBox())) return "space";
         CursedSpirits store = data(level);
         String id = UUID.randomUUID().toString();
         CompoundTag entry = new CompoundTag();
@@ -211,8 +230,7 @@ public final class CursedSpirits extends SavedData {
         if (!level.addFreshEntity(mob)) {
             store.live.remove(id);
             store.records.remove(id);
-            message(player, "space");
-            return;
+            return "space";
         }
         store.setDirty();
         ItemStack released = jar.stack().copyWithCount(1);
@@ -223,6 +241,7 @@ public final class CursedSpirits extends SavedData {
         poof(level, mob.position());
         if (split > 0) store.pending.add(new Pending(player, level, id, tag.copy(), mob.position(),
                 SpiritRules.copyCost(mob.getMaxHealth()), split, amp));
+        return null;
     }
 
     // Instant casts can resolve before Ars charges their base cost.

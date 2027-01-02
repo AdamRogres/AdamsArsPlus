@@ -197,8 +197,9 @@ public class ArsProviders {
             recipes.add(builder().withSourceCost(500).withPedestalItem(1, BASIC_SPELL_TURRET.asItem()).withReagent(ADVANCED_CLOCKWORK.get()).withResult(AUTO_TURRET_BLOCK.asItem()).build());
 
             recipes.add(builder().withSourceCost(7000).withPedestalItem(3, GOLD_INGOT).withPedestalItem(2, REPEATER).withPedestalItem(1, MANA_DIAMOND.get()).withPedestalItem(2, ADVANCED_CLOCKWORK.get()).withReagent(CLOCK).withResult(ENCHANTERS_STOPWATCH.get()).build());
-            recipes.add(builder().withSourceCost(5000).withPedestalItem(4, ELEMENTAL_SOUL.get())
-                    .withPedestalItem(4, NETHERITE_INGOT).withReagent(SUMMONING_FOCUS).withResult(HEAVENLY_RESTRICTION.get()).build());
+            recipes.add(builder().withSourceCost(5000).withPedestalItem(3, DIAMOND)
+                    .withPedestalItem(3, NETHERITE_INGOT).withPedestalItem(1, HEAVY_CORE)
+                    .withPedestalItem(1, ECHO_SHARD).withReagent(ItemsRegistry.DULL_TRINKET).withResult(HEAVENLY_RESTRICTION.get()).build());
             recipes.add(builder().withSourceCost(2500).withPedestalItem(4, GOLD_INGOT).withPedestalItem(4, MANA_DIAMOND.get()).withReagent(SUMMONING_FOCUS).withResult(GENERALS_WHEEL.get()).build());
 
             recipes.add(builder().withSourceCost(500).withPedestalItem(1, FIRE_ESSENCE).withReagent(ENDER_EYE).withResult(EYE_OF_FLAME.get()).build());

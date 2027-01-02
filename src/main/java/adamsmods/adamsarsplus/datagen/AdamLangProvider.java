@@ -28,7 +28,7 @@ public class AdamLangProvider extends LanguageProvider {
         add("adamsarsplus.spirit.mana", "Created %s of %s copies. Each copy requires %s mana.");
         add("adamsarsplus.spirit.slot", "Extract needs a column from 1 to 9 and a row from 1 to 3.");
         add("adamsarsplus.spirit.invalid", "This creature cannot be contained or deployed.");
-        add("adamsarsplus.spirit.health", "Reduce health to %s%% or less to capture this creature.");
+        add("adamsarsplus.spirit.health", "Reduce this creature to %s HP or less to capture it.");
         add("adamsarsplus.spirit.empty", "An empty Containment Jar is required.");
         add("adamsarsplus.spirit.filled", "Select a Containment Jar holding a creature.");
         add("adamsarsplus.spirit.space", "The spirit could not be deployed here.");
@@ -102,8 +102,11 @@ public class AdamLangProvider extends LanguageProvider {
         add("item.adamsarsplus.heavenly_restriction", "Heavenly Restriction");
         add("adamsarsplus.restriction.cost", "Sacrifice all mana to evade direct domain targeting.");
         add("adamsarsplus.restriction.stats", "+1 attack damage, armor and warding per %s mana.");
+        add("adamsarsplus.restriction.fall", "Fall damage reduced by 25% per 250 mana. Immune at 1,000.");
+        add("adamsarsplus.restriction.tools", "At 1,200 mana, Enchanter's tools cast for free up to half your sacrifice.");
+        add("adamsarsplus.restriction.cooldown", "Shared tool cooldown of 1 second per 50 mana.");
         add("adamsarsplus.restriction.moves", "Double jump at %s mana. Double-tap to dash at %s.");
-        add("ars_nouveau.page.heavenly_restriction", "Wear in a spell focus slot to trade all mana for speed, jumping power, attack damage, armor and warding. Earthen Heart counts toward the sacrifice. Domains cannot target you directly. With enough mana sacrificed, press jump again in midair or double-tap a direction to dash.");
+        add("ars_nouveau.page.heavenly_restriction", "Wear in a spell focus slot to trade all mana for speed, jumping power, attack damage, armor and warding. Earthen Heart counts toward the sacrifice. Domains cannot target you directly. With enough mana sacrificed, press jump again in midair or double-tap a direction to dash. Fall damage reduced by 25% per 250 mana. Immune at 1,000. At 1,200 mana, Enchanter's tools cast for free up to half your sacrifice. Shared tool cooldown of 1 second per 50 mana.");
         add("item.adamsarsplus.generals_wheel", "General's Wheel");
         add("item.adamsarsplus.eye_of_flame", "Eye Of Flame");
         add("item.adamsarsplus.eye_of_frost", "Eye Of Frost");

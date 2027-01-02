@@ -7,6 +7,11 @@ public final class SpiritRules {
         return Math.min(cap, base + step * Math.max(0, amplification));
     }
 
+    // Offset the comparison only. The captured creature retains its real health.
+    public static double captureLimit(double maximum, int percent, double spellPower) {
+        return Math.min(maximum, maximum * percent / 100.0 + Math.max(0, spellPower));
+    }
+
     public static int strength(int amp) { return (amp + 3) / 4; }
     public static double armor(int amp) { return amp / 2.0; }
     public static double copyCost(double maxHealth) {
@@ -15,6 +20,12 @@ public final class SpiritRules {
     }
     public static boolean canPay(double mana, double cost) {
         return Double.isFinite(cost) && cost > 0 && mana >= cost;
+    }
+
+    // Search hotbar, main storage, then offhand. Never treat armor as storage.
+    public static int searchSlot(int index, int storageSize, int offhand) {
+        if (index >= 0 && index < storageSize) return index;
+        return index == storageSize ? offhand : -1;
     }
 
     public static int slot(int aoe, int pierce) {

@@ -15,6 +15,9 @@
     "MixinEyeOfEnder",
     "MixinLivingEntity",
     "MixinRitualMobCapture",
+    "MixinRestrictionResolver",
+    "MixinRestrictionCrossbow",
+    "MixinRestrictionRod",
     "MixinWarpScroll"
   ],
   "minVersion": "0.8",

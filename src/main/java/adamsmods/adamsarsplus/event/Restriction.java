@@ -10,6 +10,10 @@ import com.hollingsworth.arsnouveau.api.event.MaxManaCalcEvent;
 import com.hollingsworth.arsnouveau.api.perk.PerkAttributes;
 import com.hollingsworth.arsnouveau.api.util.ManaUtil;
 import com.hollingsworth.arsnouveau.setup.registry.CapabilityRegistry;
+import com.hollingsworth.arsnouveau.api.spell.SpellContext;
+import com.hollingsworth.arsnouveau.common.items.*;
+import net.minecraft.tags.DamageTypeTags;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -58,6 +62,48 @@ public final class Restriction {
         }
         event.setMax(0);
         event.setReserve(0);
+    }
+
+    @SubscribeEvent
+    public static void fall(LivingIncomingDamageEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer p) || !event.getSource().is(DamageTypeTags.IS_FALL)) return;
+        State state = STATES.get(p);
+        if (state == null || !state.active || !wearing(p)) return;
+        float multiplier = RestrictionRules.fallMultiplier(state.sacrificed);
+        if (multiplier == 0) event.setCanceled(true);
+        else event.setAmount(event.getAmount() * multiplier);
+    }
+
+    private static final String TOOL_READY = "adamsarsplus.restriction_tool_ready";
+
+    // ICasterTool also includes books, tomes and curios. Check the actual casting item.
+    private static boolean tool(SpellContext context) {
+        var item = context.getCasterTool().getItem();
+        return item instanceof EnchantersSword || item instanceof EnchantersGauntlet
+                || item instanceof EnchantersMirror || item instanceof EnchantersFishingRod
+                || item instanceof SpellBow || item instanceof SpellCrossbow || item instanceof Wand;
+    }
+
+    public static boolean canUseTool(SpellContext context, int cost) {
+        if (!tool(context) || !(context.getUnwrappedCaster() instanceof Player player)
+                || player.isCreative() || !wearing(player)) return false;
+        // Allow the client to start drawing a bow. Only the server can authorize a spell.
+        if (player.level().isClientSide()) return true;
+        if (!(player instanceof ServerPlayer p)) return false;
+        State state = STATES.get(p);
+        return state != null && state.active && RestrictionRules.canCast(state.sacrificed, cost,
+                p.level().getGameTime(), p.getPersistentData().getLong(TOOL_READY));
+    }
+
+    public static boolean payWithCooldown(SpellContext context, int cost) {
+        if (!tool(context) || !(context.getUnwrappedCaster() instanceof ServerPlayer p)
+                || p.isCreative() || !wearing(p)) return false;
+        State state = STATES.get(p);
+        if (state == null || !state.active || state.sacrificed < 1200) return false;
+        var data = p.getPersistentData();
+        data.putLong(TOOL_READY, Math.max(data.getLong(TOOL_READY),
+                p.level().getGameTime() + RestrictionRules.cooldown(cost)));
+        return true;
     }
 
     public static int beforeRestriction(Player player, int maxMana) {

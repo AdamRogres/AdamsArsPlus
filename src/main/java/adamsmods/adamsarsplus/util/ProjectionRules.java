@@ -35,6 +35,15 @@ public final class ProjectionRules {
         return Math.min(64, base + extra * Math.max(0, split));
     }
 
+    public record Path(int markers, int ticks, double range) {}
+
+    // The drift packet has one bit per marker. Scale all three values together at the cap.
+    public static Path path(int count, int ticks, double range, double time, double acceleration) {
+        int frames = (int) Math.clamp(Math.round(count * Math.max(.25, 1 + time * .25)), 1, 64);
+        double scale = (double) frames / count;
+        return new Path(frames, Math.max(1, (int)Math.round(duration(ticks, acceleration) * scale)), range * scale);
+    }
+
     public static int duration(int ticks, double acceleration) {
         double speed = 1 + Math.abs(acceleration) * .5;
         return (int) Math.clamp(Math.round(acceleration >= 0 ? ticks / speed : ticks * speed), 1, 400);

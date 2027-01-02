@@ -3,16 +3,13 @@
   "keepNbtOfReagent": false,
   "pedestalItems": [
     {
-      "item": "adamsarsplus:elemental_soul"
+      "item": "minecraft:diamond"
     },
     {
-      "item": "adamsarsplus:elemental_soul"
+      "item": "minecraft:diamond"
     },
     {
-      "item": "adamsarsplus:elemental_soul"
-    },
-    {
-      "item": "adamsarsplus:elemental_soul"
+      "item": "minecraft:diamond"
     },
     {
       "item": "minecraft:netherite_ingot"
@@ -24,11 +21,14 @@
       "item": "minecraft:netherite_ingot"
     },
     {
-      "item": "minecraft:netherite_ingot"
+      "item": "minecraft:heavy_core"
+    },
+    {
+      "item": "minecraft:echo_shard"
     }
   ],
   "reagent": {
-    "item": "ars_nouveau:summon_focus"
+    "item": "ars_nouveau:dull_trinket"
   },
   "result": {
     "count": 1,

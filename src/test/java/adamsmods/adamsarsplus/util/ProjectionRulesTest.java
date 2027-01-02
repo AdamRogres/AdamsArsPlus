@@ -9,6 +9,15 @@ public final class ProjectionRulesTest {
         net.neoforged.bus.api.BusBuilder.builder().build()
                 .register(adamsmods.adamsarsplus.event.Projection.class);
 
+        var longer = ProjectionRules.path(12,40,24,1,0);
+        var shorter = ProjectionRules.path(12,40,24,-1,0);
+        var split = ProjectionRules.path(16,40,24,1,2);
+        if (!longer.equals(new ProjectionRules.Path(15,50,30))
+                || !shorter.equals(new ProjectionRules.Path(9,30,18))
+                || !split.equals(new ProjectionRules.Path(20,25,30))
+                || ProjectionRules.path(12,40,24,-20,0).markers() != 3
+                || ProjectionRules.path(64,40,24,2,0).ticks() != 40)
+            throw new AssertionError("Projection duration scaling and drift bit limit");
         Vec3 origin = new Vec3(20, 64, -30);
         if (ProjectionRules.tooFarFromStart(origin, origin.add(2, 0, 0))
                 || !ProjectionRules.tooFarFromStart(origin, origin.add(2.01, 0, 0))

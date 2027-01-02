@@ -60,10 +60,10 @@ public final class EffectProjectionSorcery extends AbstractEffect implements IDa
         }
         if (subject instanceof FakePlayer || !subject.isAlive() || subject.level() != level) return;
         int count = ProjectionRules.markers(frames.get(), perSplit.get(), stats.getBuffCount(AugmentSplit.INSTANCE));
-        int duration = ProjectionRules.duration(ticks.get(), stats.getAccMultiplier());
+        var path = ProjectionRules.path(count, ticks.get(), range.get(), stats.getDurationMultiplier(), stats.getAccMultiplier());
         float damage = (float) Math.max(0, DAMAGE.get() + AMP_VALUE.get() * stats.getAmpMultiplier());
         SpellContext attackContext = context.clone();
-        Projection.begin(subject, fixed, count, duration, range.get(), radius.get(),
+        Projection.begin(subject, fixed, path.markers(), path.ticks(), path.range(), radius.get(),
                 target -> attemptDamage(level, subject, stats, attackContext, resolver, target,
                         DamageUtil.source(level, STRIKE, subject), damage));
     }
@@ -74,7 +74,8 @@ public final class EffectProjectionSorcery extends AbstractEffect implements IDa
         return setOf(SpellSchools.ELEMENTAL_AIR, SpellSchools.ELEMENTAL_WATER);
     }
     @Override public Set<AbstractAugment> getCompatibleAugments() {
-        return augmentSetOf(AugmentAmplify.INSTANCE, AugmentAccelerate.INSTANCE, AugmentDecelerate.INSTANCE, AugmentSplit.INSTANCE);
+        return augmentSetOf(AugmentAmplify.INSTANCE, AugmentAccelerate.INSTANCE, AugmentDecelerate.INSTANCE,
+                AugmentExtendTime.INSTANCE, AugmentDurationDown.INSTANCE, AugmentSplit.INSTANCE);
     }
     @Override public String getBookDescription() {
         return "Plot a dash to a block or steer with Self. Hold attack to record strikes and crouch to stack frames in place. Exit with momentum. Obstacles and knockback stun you for one second. Cast on an enemy to make it plot and perform its own Self dash.";
@@ -84,6 +85,8 @@ public final class EffectProjectionSorcery extends AbstractEffect implements IDa
         map.put(AugmentAmplify.INSTANCE, "Increase the damage of recorded strikes.");
         map.put(AugmentAccelerate.INSTANCE, "Plot the path faster.");
         map.put(AugmentDecelerate.INSTANCE, "Plot the path more slowly.");
+        map.put(AugmentExtendTime.INSTANCE, "Increase plotting time, markers and maximum distance by 25% of the base path, up to 64 markers.");
+        map.put(AugmentDurationDown.INSTANCE, "Reduce plotting time, markers and maximum distance by 25% of the base path, down to one quarter.");
         map.put(AugmentSplit.INSTANCE, "Add more markers along the same path.");
     }
 }
